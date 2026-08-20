@@ -731,9 +731,17 @@ async function saveCanje(){
 async function loadSettings(){
   try{
     const res = await window.storage.get('aura:settings', true);
-    if(res && res.value) SETTINGS = JSON.parse(res.value);
+    if(res && res.value) SETTINGS = {...SETTINGS, ...JSON.parse(res.value)};
     else await window.storage.set('aura:settings', JSON.stringify(SETTINGS), true);
   }catch(e){}
+  // La cotización del dólar vive en el backend real (si está disponible) — se prioriza sobre lo local
+  try{
+    const res = await fetch(apiUrl('/api/settings'));
+    if(res.ok){
+      const data = await res.json();
+      if(data.exchangeRate){ SETTINGS.exchangeRate = data.exchangeRate; }
+    }
+  }catch(e){ /* sin backend disponible todavía, seguimos con el valor local */ }
 }
 async function saveSettings(){
   try{ await window.storage.set('aura:settings', JSON.stringify(SETTINGS), true); }
@@ -938,7 +946,9 @@ function renderAdmin(){
     <button class="sheet-close" onclick="closeOverlay('admin-overlay')">✕</button>
     <h2 style="font-size:20px; font-weight:750; margin-bottom:4px;">Panel admin</h2>
     <p style="color:var(--text-dim); font-size:13px; margin-bottom:18px;">
-      ${storageOK ? 'Los cambios se guardan y son visibles para todos los que abran este prototipo.' : 'No se pudo conectar al almacenamiento — los cambios sólo durarán esta sesión.'}
+      ${usingApi
+        ? 'Conectado a tu base de datos real — los cambios quedan guardados de verdad.'
+        : (storageOK ? 'Los cambios se guardan y son visibles para todos los que abran este prototipo.' : 'No se pudo conectar al almacenamiento — los cambios sólo durarán esta sesión.')}
     </p>
     <div class="tab-row">
       <button class="tab-btn ${adminTab==='catalogo'?'active':''}" onclick="setAdminTab('catalogo')">Catálogo</button>
@@ -1170,17 +1180,27 @@ async function saveConfig(){
   const tokenInput = document.getElementById('cfg-admintoken').value.trim();
   if(tokenInput) adminToken = tokenInput; // solo en memoria, no se persiste
   await saveSettings();
-  if(usingApi && adminToken){
-    try{
-      await fetch(apiUrl('/api/settings'), {
-        method:'PUT', headers:{'Content-Type':'application/json','x-admin-token':adminToken},
-        body: JSON.stringify({ exchangeRate: SETTINGS.exchangeRate })
-      });
-    }catch(e){ /* la cotización local igual se actualizó */ }
+  let rateSyncedToServer = true;
+  if(usingApi){
+    if(!adminToken){
+      rateSyncedToServer = false;
+    }else{
+      try{
+        const res = await fetch(apiUrl('/api/settings'), {
+          method:'PUT', headers:{'Content-Type':'application/json','x-admin-token':adminToken},
+          body: JSON.stringify({ exchangeRate: SETTINGS.exchangeRate })
+        });
+        if(!res.ok) rateSyncedToServer = false;
+      }catch(e){ rateSyncedToServer = false; }
+    }
   }
   refreshGlobalWaLinks();
   renderCatalog();
-  toast('Configuración guardada ✅ — recargá la página si cambiaste la URL del backend');
+  if(usingApi && !rateSyncedToServer){
+    toast('⚠️ Guardado solo en esta sesión — falta el token para guardarlo en el servidor');
+  }else{
+    toast('Configuración guardada ✅ — recargá la página si cambiaste la URL del backend');
+  }
 }
 async function addTestimonial(){
   const name = document.getElementById('nt-name').value.trim();
