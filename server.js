@@ -37,6 +37,7 @@ async function getSetting(key, fallback) {
 
 // ---------- Chequeo de salud ----------
 app.get('/api/health', (req, res) => res.json({ ok: true }));
+app.get('/api/admin/verify', requireAdmin, (req, res) => res.json({ ok: true }));
 
 // ---------- Productos ----------
 app.get('/api/products', async (req, res) => {
@@ -108,6 +109,32 @@ app.put('/api/settings', requireAdmin, async (req, res) => {
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'No se pudo guardar la configuración' });
+  }
+});
+
+// ---------- Plan Canje ----------
+app.post('/api/canje', async (req, res) => {
+  try {
+    const { modelo, capacidad, color, bateria, estado, notas, nombre, tel } = req.body;
+    const { rows } = await pool.query(
+      `INSERT INTO canje_requests (modelo, capacidad, color, bateria, estado, notas, nombre, telefono)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
+      [modelo, capacidad, color || '', bateria || '', estado || '', notas || '', nombre, tel]
+    );
+    res.json(rows[0]);
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'No se pudo guardar la solicitud' });
+  }
+});
+
+app.get('/api/canje', requireAdmin, async (req, res) => {
+  try {
+    const { rows } = await pool.query('SELECT * FROM canje_requests ORDER BY created_at DESC');
+    res.json(rows);
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'No se pudo leer las solicitudes' });
   }
 });
 
