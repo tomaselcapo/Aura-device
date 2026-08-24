@@ -112,6 +112,42 @@ app.put('/api/settings', requireAdmin, async (req, res) => {
   }
 });
 
+// ---------- Opiniones de clientes ----------
+app.get('/api/testimonials', async (req, res) => {
+  try {
+    const { rows } = await pool.query('SELECT * FROM testimonials ORDER BY created_at DESC');
+    res.json(rows);
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'No se pudo leer las opiniones' });
+  }
+});
+
+app.post('/api/testimonials', requireAdmin, async (req, res) => {
+  try {
+    const { name, location, rating, text } = req.body;
+    if (!name || !text) return res.status(400).json({ error: 'Faltan datos' });
+    const { rows } = await pool.query(
+      `INSERT INTO testimonials (name, location, rating, text) VALUES ($1,$2,$3,$4) RETURNING *`,
+      [name, location || '', rating || 5, text]
+    );
+    res.json(rows[0]);
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'No se pudo guardar la opinión' });
+  }
+});
+
+app.delete('/api/testimonials/:id', requireAdmin, async (req, res) => {
+  try {
+    await pool.query('DELETE FROM testimonials WHERE id = $1', [req.params.id]);
+    res.json({ ok: true });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'No se pudo eliminar la opinión' });
+  }
+});
+
 // ---------- Plan Canje ----------
 app.post('/api/canje', async (req, res) => {
   try {
