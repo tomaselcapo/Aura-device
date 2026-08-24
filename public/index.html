@@ -651,12 +651,23 @@ const DEFAULT_TESTIMONIALS = [
 let testimonials = [];
 async function loadTestimonials(){
   try{
+    const res = await fetch(apiUrl('/api/testimonials'));
+    if(res.ok){
+      const fromApi = await res.json();
+      testimonials = fromApi.map(t=>({...t, id:String(t.id), example:false}));
+      // Si todavía no hay ninguna reseña real cargada, mostramos los ejemplos de referencia
+      if(testimonials.length===0) testimonials = DEFAULT_TESTIMONIALS;
+      return;
+    }
+  }catch(e){ /* sin backend disponible, seguimos al modo demo */ }
+  try{
     const res = await window.storage.get('aura:testimonials', true);
     testimonials = res && res.value ? JSON.parse(res.value) : DEFAULT_TESTIMONIALS;
     if(!res){ await saveTestimonials(); }
   }catch(e){ testimonials = DEFAULT_TESTIMONIALS; }
 }
 async function saveTestimonials(){
+  if(usingApi) return; // en modo API cada cambio se guarda directo con las funciones de abajo
   try{ await window.storage.set('aura:testimonials', JSON.stringify(testimonials), true); }
   catch(e){ storageOK = false; }
 }
@@ -1263,21 +1274,42 @@ async function addTestimonial(){
   const name = document.getElementById('nt-name').value.trim();
   const text = document.getElementById('nt-text').value.trim();
   if(!name || !text){ toast('Completá nombre y comentario'); return; }
-  testimonials.push({
-    id:'t'+Date.now(),
+  const newTestimonial = {
     name,
     location: document.getElementById('nt-loc').value.trim(),
     rating: Number(document.getElementById('nt-rating').value),
     text,
-    example:false,
-  });
-  await saveTestimonials();
+  };
+  if(usingApi){
+    if(!adminToken){ toast('Ingresá el token de administrador en Configuración'); return; }
+    try{
+      const res = await fetch(apiUrl('/api/testimonials'), {
+        method:'POST', headers:{'Content-Type':'application/json','x-admin-token':adminToken},
+        body: JSON.stringify(newTestimonial)
+      });
+      if(!res.ok) throw new Error(await res.text());
+      const saved = await res.json();
+      testimonials = testimonials.filter(t=>!t.example); // ya no hace falta mostrar los de ejemplo
+      testimonials.push({...saved, id:String(saved.id), example:false});
+    }catch(e){ toast('No se pudo agregar (revisá el token)'); return; }
+  }else{
+    testimonials.push({id:'t'+Date.now(), ...newTestimonial, example:false});
+    await saveTestimonials();
+  }
   renderTestimonials(); renderAdmin();
   toast('Opinión agregada ✅');
 }
 async function deleteTestimonial(id){
+  const t = testimonials.find(x=>x.id===id);
+  if(usingApi && t && !t.example){
+    if(!adminToken){ toast('Ingresá el token de administrador en Configuración'); return; }
+    try{
+      const res = await fetch(apiUrl(`/api/testimonials/${id}`), { method:'DELETE', headers:{'x-admin-token':adminToken} });
+      if(!res.ok) throw new Error(await res.text());
+    }catch(e){ toast('No se pudo eliminar (revisá el token)'); return; }
+  }
   testimonials = testimonials.filter(t=>t.id!==id);
-  await saveTestimonials();
+  if(!usingApi) await saveTestimonials();
   renderTestimonials(); renderAdmin();
   toast('Opinión eliminada');
 }
