@@ -545,14 +545,22 @@ footer{border-top:1px solid var(--border); padding:40px 0 100px; margin-top:20px
   <a class="btn btn-ghost" href="#canje">Plan Canje</a>
 </div>
 
-<!-- ADMIN FAB -->
-<div class="admin-tag">
-  <button class="admin-fab" id="admin-fab" title="Panel admin">⚙️</button>
-</div>
+<!-- Acceso admin: solo por URL secreta (tu-sitio.com/#admin-panel), no hay ícono visible -->
 
 <!-- PRODUCT DETAIL OVERLAY -->
 <div class="overlay" id="pd-overlay">
   <div class="sheet" id="pd-sheet"></div>
+</div>
+
+<!-- PUERTA DE ACCESO ADMIN (contraseña) -->
+<div class="overlay" id="gate-overlay">
+  <div class="sheet" style="max-width:360px; text-align:center;">
+    <h2 style="font-size:18px; font-weight:750; margin-bottom:6px;">Acceso administrador</h2>
+    <p style="color:var(--text-dim); font-size:13px; margin-bottom:18px;">Ingresá tu clave para continuar.</p>
+    <input type="password" id="gate-password" placeholder="Contraseña" style="width:100%; background:var(--bg-elev); border:1px solid var(--border); color:var(--text); padding:11px 13px; border-radius:var(--radius-sm); font-size:14px; margin-bottom:12px;">
+    <button class="btn btn-primary btn-block" onclick="submitGate()">Entrar</button>
+    <p id="gate-error" style="color:var(--warn); font-size:12.5px; margin-top:10px; display:none;">Contraseña incorrecta.</p>
+  </div>
 </div>
 
 <!-- ADMIN OVERLAY -->
@@ -868,6 +876,36 @@ function openProduct(id){
 }
 function closeOverlay(id){ document.getElementById(id).classList.remove('show'); }
 
+function checkAdminRoute(){
+  if(location.hash === '#admin-panel'){
+    document.getElementById('gate-overlay').classList.add('show');
+    setTimeout(()=>document.getElementById('gate-password')?.focus(), 50);
+  }
+}
+
+async function submitGate(){
+  const pass = document.getElementById('gate-password').value.trim();
+  const errorEl = document.getElementById('gate-error');
+  errorEl.style.display = 'none';
+  if(!pass){ return; }
+
+  if(usingApi){
+    try{
+      const res = await fetch(apiUrl('/api/admin/verify'), { headers:{'x-admin-token':pass} });
+      if(!res.ok) throw new Error('invalid');
+    }catch(e){
+      errorEl.style.display = 'block';
+      return;
+    }
+  }
+  // En modo demo (sin backend) no hay nada real para verificar contra un servidor,
+  // así que cualquier contraseña no vacía deja pasar (solo evita clicks casuales).
+  adminToken = pass;
+  document.getElementById('gate-password').value = '';
+  closeOverlay('gate-overlay');
+  openAdmin();
+}
+
 async function startCheckout(productId, btnEl){
   const original = btnEl.textContent;
   btnEl.textContent = 'Generando pago...';
@@ -926,8 +964,17 @@ document.getElementById('canje-form').addEventListener('submit', async (e)=>{
     nombre: document.getElementById('cj-nombre').value,
     tel: document.getElementById('cj-tel').value,
   };
-  canjeRequests.unshift(entry);
-  await saveCanje();
+  if(usingApi){
+    try{
+      await fetch(apiUrl('/api/canje'), {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(entry)
+      });
+    }catch(e){ /* si falla el guardado, igual seguimos por WhatsApp */ }
+  }else{
+    canjeRequests.unshift(entry);
+    await saveCanje();
+  }
   const msg = `Hola Aura Device, quiero cotizar mi Plan Canje:\n- Equipo: ${entry.modelo} ${entry.capacidad} ${entry.color}\n- Batería: ${entry.bateria}\n- Estado: ${entry.estado}\n- Notas: ${entry.notas}\n- Nombre: ${entry.nombre}`;
   window.open(waLink(msg), '_blank');
   e.target.reset();
@@ -960,7 +1007,16 @@ function renderAdmin(){
   `;
   renderAdminBody();
 }
-function setAdminTab(tab){ adminTab = tab; renderAdmin(); }
+async function setAdminTab(tab){
+  adminTab = tab;
+  if(tab==='canje' && usingApi && adminToken){
+    try{
+      const res = await fetch(apiUrl('/api/canje'), { headers:{'x-admin-token':adminToken} });
+      if(res.ok) canjeRequests = await res.json();
+    }catch(e){ /* si falla, mostramos lo que ya tengamos cargado */ }
+  }
+  renderAdmin();
+}
 
 function renderAdminBody(){
   const body = document.getElementById('admin-body');
@@ -1027,7 +1083,8 @@ function renderAdminBody(){
       </div>
     `;
   } else if(adminTab==='canje'){
-    body.innerHTML = canjeRequests.length===0 ? `<div class="empty-state">Todavía no hay solicitudes de Plan Canje.</div>` : `
+    body.innerHTML = (usingApi && !adminToken) ? `<div class="empty-state">Pegá tu token de administrador en la pestaña Configuración para ver las solicitudes reales.</div>` :
+      canjeRequests.length===0 ? `<div class="empty-state">Todavía no hay solicitudes de Plan Canje.</div>` : `
       <table class="admin-table">
         <thead><tr><th>Equipo</th><th>Estado</th><th>Contacto</th><th>Fecha</th></tr></thead>
         <tbody>
@@ -1035,8 +1092,8 @@ function renderAdminBody(){
             <tr>
               <td>${c.modelo} ${c.capacidad} ${c.color}<br><span style="color:var(--text-faint); font-size:11px;">Bat. ${c.bateria}</span></td>
               <td>${c.estado}</td>
-              <td>${c.nombre}<br><span style="color:var(--text-faint); font-size:11px;">${c.tel}</span></td>
-              <td style="font-size:11px; color:var(--text-faint);">${new Date(c.date).toLocaleDateString()}</td>
+              <td>${c.nombre}<br><span style="color:var(--text-faint); font-size:11px;">${c.tel || c.telefono || ''}</span></td>
+              <td style="font-size:11px; color:var(--text-faint);">${new Date(c.date || c.created_at).toLocaleDateString()}</td>
             </tr>
           `).join('')}
         </tbody>
@@ -1234,7 +1291,7 @@ async function resetToDefaults(){
 }
 
 /* ================= INIT ================= */
-document.getElementById('admin-fab').addEventListener('click', openAdmin);
+window.addEventListener('hashchange', checkAdminRoute);
 ['f-model','f-capacity','f-price','f-status'].forEach(id=>{
   document.getElementById(id).addEventListener('change', renderCatalog);
 });
@@ -1248,6 +1305,10 @@ document.getElementById('foot-year').textContent = new Date().getFullYear();
   renderFaq();
   renderTestimonials();
   refreshGlobalWaLinks();
+  checkAdminRoute(); // recién ahora sabemos si hay backend real conectado (usingApi)
+  document.getElementById('gate-password')?.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter') submitGate();
+  });
 })();
 </script>
 </body>
