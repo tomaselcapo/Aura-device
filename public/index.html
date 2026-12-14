@@ -1,1347 +1,149 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aura Device — iPhones usados premium</title>
-<style>
-:root{
-  --bg:#09090b;
-  --bg-elev:#131316;
-  --bg-card:#17171b;
-  --border:rgba(255,255,255,0.08);
-  --border-strong:rgba(255,255,255,0.16);
-  --text:#f5f5f7;
-  --text-dim:#9a9aa2;
-  --text-faint:#5c5c64;
-  --accent-1:#6c5ce7;
-  --accent-2:#00d9c0;
-  --accent-grad:linear-gradient(135deg,#6c5ce7 0%,#00d9c0 100%);
-  --ok:#00d9c0;
-  --warn:#ff9f43;
-  --radius:16px;
-  --radius-sm:10px;
-}
-*{box-sizing:border-box; margin:0; padding:0;}
-html{scroll-behavior:smooth;}
-body{
-  background:var(--bg);
-  color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  -webkit-font-smoothing:antialiased;
-  line-height:1.5;
-  padding-bottom:72px;
-}
-img{max-width:100%; display:block;}
-a{color:inherit; text-decoration:none;}
-button{font-family:inherit; cursor:pointer;}
-.wrap{max-width:1120px; margin:0 auto; padding:0 20px;}
-::selection{background:var(--accent-1); color:#fff;}
-
-/* ---------- aura glow signature ---------- */
-.glow{
-  position:absolute; border-radius:50%;
-  filter:blur(70px); opacity:0.35; pointer-events:none; z-index:0;
-}
-.glow-1{width:340px; height:340px; background:var(--accent-1); top:-100px; left:-80px;}
-.glow-2{width:300px; height:300px; background:var(--accent-2); top:60px; right:-100px;}
-
-/* ---------- header ---------- */
-header{
-  position:sticky; top:0; z-index:50;
-  background:rgba(9,9,11,0.82); backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--border);
-}
-.nav{display:flex; align-items:center; justify-content:space-between; height:60px;}
-.logo{font-weight:700; font-size:17px; letter-spacing:-0.02em; display:flex; align-items:center; gap:8px;}
-.logo .dot{width:8px; height:8px; border-radius:50%; background:var(--accent-grad); box-shadow:0 0 12px var(--accent-2);}
-.nav-links{display:none; gap:28px; font-size:14px; color:var(--text-dim);}
-.nav-links a:hover{color:var(--text);}
-.nav-cta{display:flex; gap:10px; align-items:center;}
-@media(min-width:860px){ .nav-links{display:flex;} }
-
-/* ---------- buttons ---------- */
-.btn{
-  display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  padding:12px 20px; border-radius:100px; font-size:14px; font-weight:600;
-  border:1px solid transparent; white-space:nowrap; transition:transform .15s ease, opacity .15s ease;
-}
-.btn:active{transform:scale(0.97);}
-.btn-primary{background:var(--accent-grad); color:#08080a;}
-.btn-primary:hover{opacity:0.92;}
-.btn-ghost{background:transparent; border:1px solid var(--border-strong); color:var(--text);}
-.btn-ghost:hover{border-color:var(--text-dim);}
-.btn-wa{background:#1fae5c; color:#fff;}
-.btn-wa:hover{opacity:0.92;}
-.btn-sm{padding:8px 14px; font-size:12.5px;}
-.btn-block{width:100%;}
-
-/* ---------- hero ---------- */
-.hero{position:relative; overflow:hidden; padding:64px 0 40px;}
-.eyebrow{
-  display:inline-flex; align-items:center; gap:6px;
-  font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--accent-2);
-  background:rgba(0,217,192,0.08); border:1px solid rgba(0,217,192,0.25);
-  padding:6px 12px; border-radius:100px; margin-bottom:18px;
-}
-.hero h1{
-  font-size:38px; line-height:1.06; letter-spacing:-0.03em; font-weight:750;
-  max-width:600px; position:relative; z-index:1;
-}
-.hero h1 span{
-  background:var(--accent-grad); -webkit-background-clip:text; background-clip:text; color:transparent;
-}
-.hero p{color:var(--text-dim); font-size:16px; max-width:480px; margin-top:16px; position:relative; z-index:1;}
-.hero-ctas{display:flex; gap:12px; margin-top:28px; flex-wrap:wrap; position:relative; z-index:1;}
-.hero-stats{display:flex; gap:28px; margin-top:40px; flex-wrap:wrap; position:relative; z-index:1;}
-.hero-stat b{display:block; font-size:22px; font-weight:750; letter-spacing:-0.02em;}
-.hero-stat span{font-size:12.5px; color:var(--text-faint);}
-.hero-gift{
-  display:flex; align-items:center; gap:10px; margin-top:32px; position:relative; z-index:1;
-  background:rgba(255,255,255,0.04); border:1px solid var(--border-strong); border-radius:100px;
-  padding:12px 18px; max-width:520px; font-size:13.5px; color:var(--text-dim);
-}
-.hero-gift-ico{font-size:18px; flex:0 0 auto;}
-.hero-gift b{color:var(--text); font-weight:650;}
-@media(max-width:480px){ .hero-gift{border-radius:16px;} }
-
-/* ---------- section shell ---------- */
-section{padding:56px 0;}
-.section-head{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:24px; flex-wrap:wrap;}
-.section-head h2{font-size:24px; letter-spacing:-0.02em; font-weight:700;}
-.section-head p{color:var(--text-dim); font-size:14px; margin-top:4px;}
-.section-num{font-size:12px; color:var(--text-faint); letter-spacing:0.08em;}
-
-/* ---------- filters ---------- */
-.filters{display:flex; gap:10px; overflow-x:auto; padding-bottom:12px; margin-bottom:18px; -ms-overflow-style:none; scrollbar-width:none;}
-.filters::-webkit-scrollbar{display:none;}
-.filter-select{
-  background:var(--bg-elev); border:1px solid var(--border); color:var(--text);
-  padding:9px 14px; border-radius:100px; font-size:13px; flex:0 0 auto;
-  appearance:none; -webkit-appearance:none; min-width:120px;
-}
-
-/* ---------- catalog grid ---------- */
-.grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
-@media(min-width:640px){ .grid{grid-template-columns:repeat(3,1fr);} }
-@media(min-width:980px){ .grid{grid-template-columns:repeat(4,1fr);} }
-
-.card{
-  background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius);
-  overflow:hidden; position:relative; transition:border-color .2s ease, transform .2s ease;
-  display:flex; flex-direction:column;
-}
-.card:hover{border-color:var(--border-strong); transform:translateY(-2px);}
-.card-photo{
-  aspect-ratio:1/1; position:relative; display:flex; align-items:center; justify-content:center;
-  background:radial-gradient(circle at 30% 20%, rgba(108,92,231,0.18), transparent 60%), var(--bg-elev);
-}
-.card-photo svg{width:46%; height:46%; opacity:0.92;}
-.badge{
-  position:absolute; top:10px; left:10px; font-size:10.5px; font-weight:700; letter-spacing:0.03em;
-  padding:4px 9px; border-radius:100px; text-transform:uppercase;
-}
-.badge-disp{background:rgba(0,217,192,0.15); color:var(--accent-2); border:1px solid rgba(0,217,192,0.3);}
-.badge-res{background:rgba(255,159,67,0.15); color:var(--warn); border:1px solid rgba(255,159,67,0.3);}
-.badge-vend{background:rgba(255,255,255,0.08); color:var(--text-faint); border:1px solid var(--border);}
-.badge-feat{position:absolute; top:10px; right:10px; background:var(--accent-grad); color:#08080a;}
-.card-body{padding:12px 14px 14px; display:flex; flex-direction:column; gap:4px; flex:1;}
-.card-model{font-size:14px; font-weight:650; letter-spacing:-0.01em;}
-.card-meta{font-size:12px; color:var(--text-dim);}
-.card-price{font-size:17px; font-weight:750; margin-top:6px; letter-spacing:-0.02em;}
-.card-price-ars{font-size:11.5px; color:var(--text-faint); margin-top:1px;}
-.card-actions{display:flex; gap:8px; margin-top:10px;}
-.card.sold .card-photo{opacity:0.4;}
-.card.sold{opacity:0.65;}
-
-.icon-phone{stroke:var(--text); fill:none; stroke-width:1.4;}
-
-/* ---------- value props ---------- */
-.props{display:grid; grid-template-columns:1fr; gap:14px;}
-@media(min-width:720px){ .props{grid-template-columns:repeat(3,1fr);} }
-.prop-card{background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:22px;}
-.prop-ico{width:38px; height:38px; border-radius:10px; background:var(--accent-grad); display:flex; align-items:center; justify-content:center; margin-bottom:14px;}
-.prop-ico svg{width:20px; height:20px; stroke:#08080a; fill:none; stroke-width:1.8;}
-.prop-card h3{font-size:15.5px; font-weight:650; margin-bottom:6px;}
-.prop-card p{font-size:13.5px; color:var(--text-dim);}
-
-/* ---------- safe envios / garantia banner ---------- */
-.banner{
-  border-radius:20px; padding:32px 24px; position:relative; overflow:hidden;
-  background:linear-gradient(160deg, rgba(108,92,231,0.14), rgba(0,217,192,0.06)); border:1px solid var(--border);
-}
-.banner h2{font-size:22px; font-weight:750; letter-spacing:-0.02em; margin-bottom:10px;}
-.banner p{color:var(--text-dim); font-size:14.5px; max-width:560px;}
-.chip-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:18px;}
-.chip{font-size:12.5px; padding:7px 12px; border-radius:100px; border:1px solid var(--border-strong); color:var(--text-dim);}
-
-/* ---------- canje ---------- */
-.canje-grid{display:grid; grid-template-columns:1fr; gap:24px;}
-@media(min-width:900px){ .canje-grid{grid-template-columns:0.9fr 1.1fr;} }
-.form-field{margin-bottom:14px;}
-.form-field label{display:block; font-size:12.5px; color:var(--text-dim); margin-bottom:6px;}
-.form-field input, .form-field select, .form-field textarea{
-  width:100%; background:var(--bg-elev); border:1px solid var(--border); color:var(--text);
-  padding:11px 13px; border-radius:var(--radius-sm); font-size:14px; font-family:inherit;
-}
-.form-field input:focus, .form-field select:focus, .form-field textarea:focus{
-  outline:none; border-color:var(--accent-2);
-}
-.form-row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
-
-/* ---------- faq ---------- */
-.faq-item{border-bottom:1px solid var(--border);}
-.faq-q{
-  display:flex; align-items:center; justify-content:space-between; padding:18px 0;
-  font-size:15px; font-weight:600; width:100%; background:none; border:none; color:var(--text); text-align:left;
-}
-.faq-q .plus{font-size:20px; color:var(--accent-2); transition:transform .2s ease; font-weight:400;}
-.faq-item.open .plus{transform:rotate(45deg);}
-.faq-a{max-height:0; overflow:hidden; transition:max-height .25s ease;}
-.faq-a p{padding:0 0 18px; color:var(--text-dim); font-size:14px; max-width:640px;}
-
-/* ---------- testimonials ---------- */
-.testi-wrap{position:relative; display:flex; align-items:center; gap:8px;}
-.testi-track{
-  display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 14px;
-  -ms-overflow-style:none; scrollbar-width:none; scroll-behavior:smooth;
-}
-.testi-track::-webkit-scrollbar{display:none;}
-.testi-card{
-  flex:0 0 84%; scroll-snap-align:start; background:var(--bg-card); border:1px solid var(--border);
-  border-radius:var(--radius); padding:20px; position:relative;
-}
-@media(min-width:640px){ .testi-card{flex:0 0 46%;} }
-@media(min-width:980px){ .testi-card{flex:0 0 31.5%;} }
-.testi-top{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
-.testi-avatar{
-  width:38px; height:38px; border-radius:50%; background:var(--accent-grad); color:#08080a;
-  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex:0 0 auto;
-}
-.testi-name{font-size:14px; font-weight:650;}
-.testi-loc{font-size:11.5px; color:var(--text-faint);}
-.testi-stars{color:var(--accent-2); font-size:13px; letter-spacing:1px; margin-bottom:8px;}
-.testi-text{font-size:13.5px; color:var(--text-dim); line-height:1.55;}
-.testi-badge-example{
-  display:inline-block; margin-top:12px; font-size:10px; letter-spacing:0.04em; text-transform:uppercase;
-  color:var(--warn); background:rgba(255,159,67,0.12); border:1px solid rgba(255,159,67,0.35);
-  padding:3px 8px; border-radius:100px;
-}
-.testi-nav{
-  width:34px; height:34px; border-radius:50%; background:var(--bg-elev); border:1px solid var(--border-strong);
-  color:var(--text); font-size:18px; flex:0 0 auto; display:none; align-items:center; justify-content:center;
-}
-@media(min-width:760px){ .testi-nav{display:flex;} }
-footer{border-top:1px solid var(--border); padding:40px 0 100px; margin-top:20px;}
-.foot-grid{display:flex; flex-direction:column; gap:20px;}
-@media(min-width:720px){ .foot-grid{flex-direction:row; justify-content:space-between; align-items:flex-start;} }
-.foot-links{display:flex; gap:18px; font-size:13.5px; color:var(--text-dim);}
-.foot-links a:hover{color:var(--text);}
-.foot-social{display:flex; gap:10px;}
-.social-btn{width:36px; height:36px; border-radius:50%; border:1px solid var(--border-strong); display:flex; align-items:center; justify-content:center;}
-.social-btn svg{width:16px; height:16px; stroke:var(--text); fill:none;}
-.foot-fine{font-size:12px; color:var(--text-faint); margin-top:24px;}
-
-/* ---------- sticky mobile bar ---------- */
-.mobile-bar{
-  position:fixed; bottom:0; left:0; right:0; z-index:60;
-  background:rgba(9,9,11,0.92); backdrop-filter:blur(14px); border-top:1px solid var(--border);
-  padding:10px 16px; display:flex; gap:10px;
-}
-.mobile-bar .btn{flex:1;}
-
-/* ---------- product detail / admin overlay ---------- */
-.overlay{
-  position:fixed; inset:0; background:rgba(4,4,5,0.7); backdrop-filter:blur(4px);
-  z-index:100; display:none; align-items:flex-start; justify-content:center; overflow-y:auto; padding:20px 0 100px;
-}
-.overlay.show{display:flex;}
-.sheet{
-  background:var(--bg); border:1px solid var(--border); border-radius:20px; max-width:960px; width:calc(100% - 32px);
-  padding:24px; position:relative; margin-top:10px;
-}
-.sheet-close{
-  position:absolute; top:16px; right:16px; width:34px; height:34px; border-radius:50%;
-  background:var(--bg-elev); border:1px solid var(--border); display:flex; align-items:center; justify-content:center;
-  font-size:16px; color:var(--text-dim);
-}
-.pd-grid{display:grid; grid-template-columns:1fr; gap:24px;}
-@media(min-width:760px){ .pd-grid{grid-template-columns:1fr 1fr;} }
-.pd-photo{
-  aspect-ratio:1/1; border-radius:16px; background:radial-gradient(circle at 30% 20%, rgba(108,92,231,0.22), transparent 60%), var(--bg-elev);
-  display:flex; align-items:center; justify-content:center;
-}
-.pd-photo svg{width:44%; height:44%;}
-.pd-title{font-size:22px; font-weight:750; letter-spacing:-0.02em;}
-.pd-price{font-size:26px; font-weight:750; margin:10px 0 2px; letter-spacing:-0.02em;}
-.pd-price-ars{font-size:13.5px; color:var(--text-dim); margin-bottom:8px;}
-.spec-list{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
-.spec{background:var(--bg-elev); border:1px solid var(--border); border-radius:12px; padding:10px 12px;}
-.spec span{display:block; font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.04em;}
-.spec b{font-size:13.5px; font-weight:600;}
-.pd-actions{display:flex; gap:10px; margin-top:18px;}
-
-/* ---------- admin ---------- */
-.admin-tag{position:fixed; bottom:80px; right:16px; z-index:55;}
-.admin-fab{
-  width:42px; height:42px; border-radius:50%; background:var(--bg-elev); border:1px solid var(--border-strong);
-  display:flex; align-items:center; justify-content:center; font-size:16px; color:var(--text-dim);
-}
-.admin-table{width:100%; border-collapse:collapse; font-size:13px;}
-.admin-table th{text-align:left; color:var(--text-faint); font-weight:600; font-size:11px; text-transform:uppercase; padding:8px 10px; border-bottom:1px solid var(--border);}
-.admin-table td{padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:middle;}
-.admin-row-actions{display:flex; gap:6px;}
-.icon-btn{
-  width:28px; height:28px; border-radius:8px; background:var(--bg-elev); border:1px solid var(--border);
-  display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--text-dim);
-}
-.admin-panel-grid{display:grid; grid-template-columns:1fr; gap:24px;}
-@media(min-width:900px){ .admin-panel-grid{grid-template-columns:1fr 1.4fr;} }
-.status-select{background:var(--bg-elev); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:5px 8px; font-size:12px;}
-.tab-row{display:flex; gap:8px; margin-bottom:18px;}
-.tab-btn{padding:8px 16px; border-radius:100px; font-size:13px; border:1px solid var(--border); background:transparent; color:var(--text-dim);}
-.tab-btn.active{background:var(--text); color:#08080a; border-color:var(--text);}
-.empty-state{padding:30px 0; text-align:center; color:var(--text-faint); font-size:13.5px;}
-.toast{
-  position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:var(--text); color:#08080a;
-  padding:10px 18px; border-radius:100px; font-size:13px; font-weight:600; z-index:200; opacity:0; transition:opacity .25s ease, transform .25s ease;
-  pointer-events:none;
-}
-.toast.show{opacity:1; transform:translateX(-50%) translateY(-6px);}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía de estilo</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px 64px; }
+    header.top { display: flex; justify-content: space-between; align-items: center; padding: 18px 32px; max-width: 1184px; margin: 0 auto; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.04em; }
+    .logo-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--primary); }
+    .hero { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: start; padding-top: 32px; }
+    .stack { display: grid; gap: 18px; }
+    .panel-inner { padding: 40px; display: grid; gap: 14px; }
+    .kpis { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-top: 12px; }
+    .delta { font: 600 0.75rem var(--mono); margin-top: 10px; color: #c7cbd6; }
+    .delta b { color: #ff7a7f; font-weight: 700; }
+    .section { margin-top: 72px; display: grid; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    .swatch { border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--panel-border); background: #fff; }
+    .swatch div { height: 64px; }
+    .swatch p { margin: 0; padding: 10px 12px; font: 600 0.72rem var(--mono); color: var(--text-2); }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    @media (max-width: 860px) { .hero, .grid-3, .kpis { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
+  <header class="top">
+    <div class="logo"><span class="logo-mark"></span>Tu marca</div>
+    <div class="row">
+      <span class="hint">¿Todavía no tenés cuenta?</span>
+      <button class="btn btn-ghost">Probalo gratis</button>
+    </div>
+  </header>
 
-<header>
-  <div class="wrap nav">
-    <div class="logo"><span class="dot"></span>Aura Device</div>
-    <nav class="nav-links">
-      <a href="#catalogo">Catálogo</a>
-      <a href="#canje">Plan Canje</a>
-      <a href="#garantia">Garantía</a>
-      <a href="#safe-envios">Safe Envíos</a>
-      <a href="#faq">FAQ</a>
-      <a href="#opiniones">Opiniones</a>
-    </nav>
-    <div class="nav-cta">
-      <a class="btn btn-ghost btn-sm" href="#catalogo">Ver iPhones</a>
-    </div>
-  </div>
-</header>
-
-<!-- HERO -->
-<section class="hero">
-  <div class="glow glow-1"></div>
-  <div class="glow glow-2"></div>
-  <div class="wrap">
-    <div class="eyebrow">Equipos revisados · Garantía · Envío protegido</div>
-    <h1>iPhones seminuevos Premium, <span>Comprá sin miedo</span></h1>
-    <p>Cada equipo pasa por revisión antes de publicarse. Salud de batería real, garantía de 30 días y envíos protegidos por Safe Envíos®.</p>
-    <div class="hero-ctas">
-      <a href="#catalogo" class="btn btn-primary">Ver iPhones disponibles</a>
-      <a href="#canje" class="btn btn-ghost">Plan Canje</a>
-    </div>
-    <div class="hero-gift">
-      <span class="hero-gift-ico">🎁</span>
-      <span>Todos los equipos vienen con <b>cable cargador y auriculares inalámbricos de regalo</b> con tu compra.</span>
-    </div>
-  </div>
-</section>
-
-<!-- CATALOGO -->
-<section id="catalogo">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <span class="section-num">CATÁLOGO</span>
-        <h2>Equipos disponibles</h2>
-        <p>Filtrá por modelo, capacidad o precio para encontrar tu próximo iPhone.</p>
-      </div>
-    </div>
-    <div class="filters">
-      <select class="filter-select" id="f-model"><option value="">Modelo</option></select>
-      <select class="filter-select" id="f-capacity"><option value="">Capacidad</option></select>
-      <select class="filter-select" id="f-price">
-        <option value="">Precio</option>
-        <option value="0-400">Hasta U$400</option>
-        <option value="400-600">U$400 – U$600</option>
-        <option value="600-9999">U$600+</option>
-      </select>
-      <select class="filter-select" id="f-status">
-        <option value="DISPONIBLE">Disponibles</option>
-        <option value="">Todos los estados</option>
-      </select>
-    </div>
-    <div class="grid" id="catalog-grid"></div>
-    <div class="empty-state" id="catalog-empty" style="display:none;">No hay equipos que coincidan con esos filtros.</div>
-  </div>
-</section>
-
-<!-- VALUE PROPS -->
-<section>
-  <div class="wrap">
-    <div class="section-head">
-      <div><span class="section-num">POR QUÉ AURA DEVICE</span><h2>Comprar acá es distinto</h2></div>
-    </div>
-    <div class="props">
-      <div class="prop-card">
-        <div class="prop-ico"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
-        <h3>Equipos revisados</h3>
-        <p>Cada iPhone se testea antes de publicarse: batería, pantalla, cámaras y funcionamiento general.</p>
-      </div>
-      <div class="prop-card">
-        <div class="prop-ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg></div>
-        <h3>Garantía de 30 días</h3>
-        <p>Si algo no funciona como debería, te cubrimos según las condiciones de garantía.</p>
-      </div>
-      <div class="prop-card">
-        <div class="prop-ico"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg></div>
-        <h3>Safe Envíos®</h3>
-        <p>Todas las ventas con envío están protegidas. Si pasa algo en el camino, nos hacemos cargo.</p>
-      </div>
-      <div class="prop-card">
-        <div class="prop-ico"><svg viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4 8 4 8-4z"/><path d="M4 7v10l8 4 8-4V7"/></svg></div>
-        <h3>Regalo incluido</h3>
-        <p>Cada compra incluye cable cargador y auriculares inalámbricos de regalo.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- SAFE ENVIOS -->
-<section id="safe-envios">
-  <div class="wrap">
-    <div class="banner">
-      <h2>Safe Envíos® by Aura Device</h2>
-      <p>Comprar un iPhone a distancia genera dudas. Por eso, cada venta con envío está protegida por Safe Envíos®: si ocurre un problema durante el trayecto, Aura Device se hace cargo según las condiciones del servicio.</p>
-      <div class="chip-row">
-        <span class="chip">Envío rastreado</span>
-        <span class="chip">Responsabilidad de Aura Device en tránsito</span>
-        <span class="chip">Coordinación directa por WhatsApp</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- GARANTIA -->
-<section id="garantia">
-  <div class="wrap">
-    <div class="section-head">
-      <div><span class="section-num">GARANTÍA</span><h2>30 días de garantía real</h2></div>
-    </div>
-    <div class="props">
-      <div class="prop-card">
-        <h3>✅ Qué cubre</h3>
-        <p>Fallas de funcionamiento del equipo dentro de los 30 días posteriores a la compra.</p>
-      </div>
-      <div class="prop-card">
-        <h3>🚫 Qué no cubre</h3>
-        <p>Daños físicos (golpes, rajaduras) o daños por líquidos posteriores a la entrega.</p>
-      </div>
-      <div class="prop-card">
-        <h3>📋 Condición</h3>
-        <p>El equipo debe cumplir las condiciones de uso normal establecidas por Aura Device.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- PLAN CANJE -->
-<section id="canje">
-  <div class="wrap">
-    <div class="section-head">
-      <div><span class="section-num">PLAN CANJE</span><h2>Entregá tu iPhone actual como parte de pago</h2></div>
-    </div>
-    <div class="canje-grid">
-      <div>
-        <p style="color:var(--text-dim); font-size:14.5px; margin-bottom:18px;">Contanos el estado de tu equipo actual y te enviamos una cotización orientativa por WhatsApp. Sin compromiso.</p>
-        <div class="chip-row">
-          <span class="chip">Cotización rápida</span>
-          <span class="chip">Sin compromiso</span>
-          <span class="chip">Se abona la diferencia</span>
+  <main class="wrap">
+    <!-- Ejemplo: pantalla de acceso -->
+    <section class="hero">
+      <div class="stack">
+        <span class="eyebrow">Bienvenido de nuevo</span>
+        <h1>Seguí donde lo dejaste.</h1>
+        <p class="lead">Un ejemplo de cómo se ven los textos, botones y campos con este estilo.</p>
+        <div class="notice">Este es un aviso informativo con el tono de marca suavizado.</div>
+        <button class="btn btn-ghost btn-block">Continuar con Google</button>
+        <div class="divider">o ingresá con tu correo</div>
+        <div class="field">
+          <label class="label" for="email">Correo electrónico</label>
+          <input class="input" id="email" type="email" placeholder="tu@email.com">
         </div>
-      </div>
-      <form id="canje-form">
-        <div class="form-row">
-          <div class="form-field"><label>Modelo de tu equipo</label><input required id="cj-modelo" placeholder="Ej: iPhone 12 Pro"></div>
-          <div class="form-field"><label>Capacidad</label><input required id="cj-cap" placeholder="Ej: 128GB"></div>
-        </div>
-        <div class="form-row">
-          <div class="form-field"><label>Color</label><input id="cj-color" placeholder="Ej: Grafito"></div>
-          <div class="form-field"><label>Salud de batería (%)</label><input id="cj-bateria" placeholder="Ej: 87%"></div>
-        </div>
-        <div class="form-field">
-          <label>Estado físico</label>
-          <select id="cj-estado">
-            <option>Excelente (sin marcas)</option>
-            <option>Muy bueno (marcas mínimas)</option>
-            <option>Bueno (marcas visibles)</option>
-            <option>Con daños / pantalla rota</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label>¿Funciona correctamente? ¿Tuvo reparaciones previas?</label>
-          <textarea rows="3" id="cj-notas" placeholder="Contanos cualquier detalle relevante..."></textarea>
-        </div>
-        <div class="form-row">
-          <div class="form-field"><label>Tu nombre</label><input required id="cj-nombre" placeholder="Nombre y apellido"></div>
-          <div class="form-field"><label>WhatsApp de contacto</label><input required id="cj-tel" placeholder="+54 9 11 ...."></div>
-        </div>
-        <button type="submit" class="btn btn-primary btn-block">Enviar para cotización</button>
-      </form>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section id="faq">
-  <div class="wrap">
-    <div class="section-head">
-      <div><span class="section-num">PREGUNTAS FRECUENTES</span><h2>Todo lo que necesitás saber</h2></div>
-    </div>
-    <div id="faq-list"></div>
-  </div>
-</section>
-
-<!-- OPINIONES -->
-<section id="opiniones">
-  <div class="wrap">
-    <div class="section-head">
-      <div><span class="section-num">OPINIONES</span><h2>Lo que dicen nuestros clientes</h2></div>
-    </div>
-    <div class="testi-wrap">
-      <button class="testi-nav testi-prev" onclick="testiScroll(-1)" aria-label="Anterior">‹</button>
-      <div class="testi-track" id="testi-track"></div>
-      <button class="testi-nav testi-next" onclick="testiScroll(1)" aria-label="Siguiente">›</button>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap foot-grid">
-    <div>
-      <div class="logo" style="margin-bottom:10px;"><span class="dot"></span>Aura Device</div>
-      <p style="color:var(--text-dim); font-size:13.5px; max-width:320px;">iPhones usados premium, revisados, con garantía y envío protegido.</p>
-      <div class="foot-social" style="margin-top:16px;">
-        <a class="social-btn" href="#" id="ig-link" target="_blank" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6"/></svg></a>
-        <a class="social-btn" href="#" id="wa-footer-link" target="_blank" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 01-12.3 7.6L3 20l1-5.5A8.5 8.5 0 1121 11.5z"/></svg></a>
-      </div>
-    </div>
-    <div class="foot-links">
-      <a href="#catalogo">Catálogo</a>
-      <a href="#canje">Plan Canje</a>
-      <a href="#garantia">Garantía</a>
-      <a href="#faq">FAQ</a>
-    </div>
-  </div>
-  <div class="wrap foot-fine">
-    <span id="foot-year"></span> Aura Device. Prototipo de demostración — reemplazá el número de WhatsApp y usuario de Instagram en el panel admin antes de publicar.
-  </div>
-</footer>
-
-<!-- STICKY MOBILE WHATSAPP BAR -->
-<div class="mobile-bar">
-  <a class="btn btn-wa" id="wa-bar-link" target="_blank">💬 Consultar por WhatsApp</a>
-  <a class="btn btn-ghost" href="#canje">Plan Canje</a>
-</div>
-
-<!-- Acceso admin: solo por URL secreta (tu-sitio.com/#admin-panel), no hay ícono visible -->
-
-<!-- PRODUCT DETAIL OVERLAY -->
-<div class="overlay" id="pd-overlay">
-  <div class="sheet" id="pd-sheet"></div>
-</div>
-
-<!-- PUERTA DE ACCESO ADMIN (contraseña) -->
-<div class="overlay" id="gate-overlay">
-  <div class="sheet" style="max-width:360px; text-align:center;">
-    <h2 style="font-size:18px; font-weight:750; margin-bottom:6px;">Acceso administrador</h2>
-    <p style="color:var(--text-dim); font-size:13px; margin-bottom:18px;">Ingresá tu clave para continuar.</p>
-    <input type="password" id="gate-password" placeholder="Contraseña" style="width:100%; background:var(--bg-elev); border:1px solid var(--border); color:var(--text); padding:11px 13px; border-radius:var(--radius-sm); font-size:14px; margin-bottom:12px;">
-    <button class="btn btn-primary btn-block" onclick="submitGate()">Entrar</button>
-    <p id="gate-error" style="color:var(--warn); font-size:12.5px; margin-top:10px; display:none;">Contraseña incorrecta.</p>
-  </div>
-</div>
-
-<!-- ADMIN OVERLAY -->
-<div class="overlay" id="admin-overlay">
-  <div class="sheet" id="admin-sheet" style="max-width:1040px;"></div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-/* ================= CONFIG ================= */
-// ⚠️ Reemplazar por los datos reales del negocio (también editable desde el panel admin)
-let SETTINGS = {
-  whatsapp: '5491156122720', // formato internacional sin + ni espacios
-  instagram: 'Aura.device',
-  exchangeRate: 1550, // ARS por USD — actualizar seguido, el dólar blue cambia a diario
-  apiBase: '', // URL del backend, vacío = mismo dominio (recomendado). Ver panel admin > Configuración.
-  enableCardCheckout: false // activa el botón "Pagar con tarjeta" (independiente de tener el backend conectado)
-};
-
-function colorHex(colorName){
-  const c = (colorName||'').toLowerCase();
-  if(c.includes('black')||c.includes('midnight')||c.includes('graphite')) return '#2b2b2f';
-  if(c.includes('blue')) return '#4a6fa5';
-  if(c.includes('pink')) return '#e7c7cd';
-  if(c.includes('white')||c.includes('starlight')||c.includes('silver')) return '#ececea';
-  if(c.includes('purple')||c.includes('lavender')) return '#8a7ca8';
-  if(c.includes('green')) return '#5c7a5e';
-  if(c.includes('gold')||c.includes('yellow')||c.includes('desert')) return '#cbb489';
-  if(c.includes('red')||c.includes('product')) return '#b23b3b';
-  if(c.includes('titan')||c.includes('natural')) return '#8f8a80';
-  return '#3a3a3f';
-}
-// Generic vector render of a device (used until a real photo is uploaded)
-function deviceArt(p){
-  if(p.photo){
-    return `<img src="${p.photo}" alt="${p.model}" style="width:100%;height:100%;object-fit:cover;">`;
-  }
-  const fill = colorHex(p.color);
-  const isPro = /pro/i.test(p.model);
-  return `
-  <svg viewBox="0 0 120 240" style="width:52%; height:52%; filter:drop-shadow(0 8px 16px rgba(0,0,0,0.35));">
-    <rect x="4" y="4" width="112" height="232" rx="26" fill="${fill}" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
-    <rect x="15" y="16" width="48" height="48" rx="15" fill="rgba(0,0,0,0.28)"/>
-    <circle cx="31" cy="32" r="9" fill="#111318" stroke="rgba(255,255,255,0.18)" stroke-width="1.4"/>
-    <circle cx="47" cy="32" r="9" fill="#111318" stroke="rgba(255,255,255,0.18)" stroke-width="1.4"/>
-    ${isPro ? '<circle cx="39" cy="48" r="9" fill="#111318" stroke="rgba(255,255,255,0.18)" stroke-width="1.4"/>' : ''}
-    <circle cx="55" cy="48" r="3.4" fill="#0d0e11"/>
-    <circle cx="60" cy="120" r="19" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
-    <rect x="18" y="9" width="34" height="4" rx="2" fill="rgba(255,255,255,0.18)"/>
-  </svg>`;
-}
-
-const DEFAULT_PRODUCTS = [
-  {id:'p1', model:'iPhone 12 Pro Max', capacity:'256GB', color:'', battery:'100%', condition:'Excelente', price:380, status:'DISPONIBLE', featured:false},
-  {id:'p2', model:'iPhone 13', capacity:'128GB', color:'', battery:'100%', condition:'Excelente', price:340, status:'DISPONIBLE', featured:false},
-  {id:'p3', model:'iPhone 13 Pro', capacity:'256GB', color:'', battery:'100%', condition:'Excelente', price:450, status:'DISPONIBLE', featured:false},
-  {id:'p4', model:'iPhone 13 Pro Max', capacity:'256GB', color:'', battery:'100%', condition:'Excelente', price:480, status:'DISPONIBLE', featured:false},
-  {id:'p5', model:'iPhone 14', capacity:'128GB', color:'', battery:'100%', condition:'Excelente', price:375, status:'DISPONIBLE', featured:false},
-  {id:'p6', model:'iPhone 14 Plus', capacity:'128GB', color:'', battery:'100%', condition:'Excelente', price:410, status:'DISPONIBLE', featured:false},
-  {id:'p7', model:'iPhone 14 Pro', capacity:'128GB', color:'', battery:'100%', condition:'Excelente', price:520, status:'DISPONIBLE', featured:false},
-  {id:'p8', model:'iPhone 14 Pro', capacity:'256GB', color:'', battery:'100%', condition:'Excelente', price:550, status:'DISPONIBLE', featured:false},
-  {id:'p9', model:'iPhone 14 Pro Max', capacity:'128GB', color:'', battery:'100%', condition:'Excelente', price:600, status:'DISPONIBLE', featured:false},
-  {id:'p10', model:'iPhone 15', capacity:'128GB', color:'', battery:'100%', condition:'Excelente', price:490, status:'DISPONIBLE', featured:false},
-  {id:'p11', model:'iPhone 15 Pro', capacity:'256GB', color:'', battery:'100%', condition:'Excelente', price:650, status:'DISPONIBLE', featured:true},
-  {id:'p12', model:'iPhone 15 Pro Max', capacity:'256GB', color:'', battery:'100%', condition:'Excelente', price:730, status:'DISPONIBLE', featured:true},
-  {id:'p13', model:'iPhone 16', capacity:'128GB', color:'', battery:'100%', condition:'Excelente', price:640, status:'DISPONIBLE', featured:true},
-];
-
-const FAQS = [
-  {q:'¿Cómo sé que el equipo está en buen estado?', a:'Cada iPhone se revisa antes de publicarse: batería, pantalla, cámaras, botones y conectividad. La ficha de cada equipo muestra la salud de batería y el estado real.'},
-  {q:'¿Qué cubre la garantía de 30 días?', a:'Cubre fallas de funcionamiento del equipo, siempre que no tenga daños físicos ni por líquidos y cumpla las condiciones establecidas por Aura Device.'},
-  {q:'¿Qué es Safe Envíos®?', a:'Es nuestra política de envío protegido: todas las ventas con envío están cubiertas, y si ocurre un problema en el trayecto, Aura Device se hace responsable según las condiciones del servicio.'},
-  {q:'¿Puedo pagar en cuotas?', a:'Sí, a través de tarjeta de crédito. Aura Device no ofrece financiación propia; las cuotas dependen de tu banco y tarjeta, y se coordinan al momento de la compra.'},
-  {q:'¿Qué medios de pago aceptan?', a:'Efectivo (dólares o pesos), transferencia bancaria (+4%), criptomonedas (USDT) y tarjeta de crédito.'},
-  {q:'¿Cómo funciona el Plan Canje?', a:'Completás el formulario con el estado de tu equipo actual y te enviamos una cotización orientativa. Si te sirve, se abona la diferencia por el equipo nuevo.'},
-  {q:'¿Cómo compro un equipo?', a:'Elegís el iPhone en el catálogo, presionás "Consultar por WhatsApp" y coordinamos ahí el pago y la entrega o el envío.'},
-];
-
-const DEFAULT_TESTIMONIALS = [
-  {id:'t1', name:'Reseña de ejemplo', location:'', rating:5, text:'Este es un espacio de ejemplo para mostrar cómo se ve una opinión de cliente. Reemplazalo por una reseña real desde el panel admin.', example:true},
-  {id:'t2', name:'Reseña de ejemplo', location:'', rating:5, text:'Acá va a ir el comentario real de un cliente sobre su experiencia de compra. Por ahora es solo un placeholder de diseño.', example:true},
-  {id:'t3', name:'Reseña de ejemplo', location:'', rating:4, text:'Podés cargar reseñas reales con nombre, calificación y comentario desde ⚙️ → Opiniones en cuanto las tengas.', example:true},
-  {id:'t4', name:'Reseña de ejemplo', location:'', rating:5, text:'Este carrusel se llena solo cuando agregás opiniones reales — mientras tanto, así se ve el diseño terminado.', example:true},
-];
-
-/* ================= TESTIMONIALS ================= */
-let testimonials = [];
-async function loadTestimonials(){
-  try{
-    const res = await fetch(apiUrl('/api/testimonials'));
-    if(res.ok){
-      const fromApi = await res.json();
-      testimonials = fromApi.map(t=>({...t, id:String(t.id), example:false}));
-      // Si todavía no hay ninguna reseña real cargada, mostramos los ejemplos de referencia
-      if(testimonials.length===0) testimonials = DEFAULT_TESTIMONIALS;
-      return;
-    }
-  }catch(e){ /* sin backend disponible, seguimos al modo demo */ }
-  try{
-    const res = await window.storage.get('aura:testimonials', true);
-    testimonials = res && res.value ? JSON.parse(res.value) : DEFAULT_TESTIMONIALS;
-    if(!res){ await saveTestimonials(); }
-  }catch(e){ testimonials = DEFAULT_TESTIMONIALS; }
-}
-async function saveTestimonials(){
-  if(usingApi) return; // en modo API cada cambio se guarda directo con las funciones de abajo
-  try{ await window.storage.set('aura:testimonials', JSON.stringify(testimonials), true); }
-  catch(e){ storageOK = false; }
-}
-function initials(name){
-  return (name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]?.toUpperCase()||'').join('');
-}
-function starsFor(n){
-  return '★★★★★☆☆☆☆☆'.slice(5-n, 10-n);
-}
-function renderTestimonials(){
-  const track = document.getElementById('testi-track');
-  if(!track) return;
-  if(testimonials.length===0){
-    track.innerHTML = `<div class="empty-state" style="width:100%;">Todavía no hay opiniones cargadas.</div>`;
-    return;
-  }
-  track.innerHTML = testimonials.map(t=>`
-    <div class="testi-card">
-      <div class="testi-top">
-        <div class="testi-avatar">${initials(t.name)}</div>
-        <div>
-          <div class="testi-name">${t.name}</div>
-          ${t.location ? `<div class="testi-loc">${t.location}</div>` : ''}
-        </div>
-      </div>
-      <div class="testi-stars">${starsFor(t.rating)}</div>
-      <div class="testi-text">${t.text}</div>
-      ${t.example ? '<span class="testi-badge-example">Reseña de ejemplo</span>' : ''}
-    </div>
-  `).join('');
-}
-function testiScroll(dir){
-  const track = document.getElementById('testi-track');
-  track.scrollBy({left: dir * track.clientWidth * 0.9, behavior:'smooth'});
-}
-let usingApi = false;
-let adminToken = ''; // solo en memoria de esta sesión, nunca se guarda
-function apiUrl(p){ return (SETTINGS.apiBase || '') + p; }
-
-let products = [];
-let canjeRequests = [];
-let storageOK = true;
-
-async function loadProducts(){
-  // 1) Intentamos usar el backend real (funciona cuando el sitio está desplegado con su servidor)
-  try{
-    const res = await fetch(apiUrl('/api/products'));
-    if(res.ok){
-      products = (await res.json()).map(p=>({...p, id:String(p.id)}));
-      usingApi = true;
-      return;
-    }
-  }catch(e){ /* no hay backend disponible: seguimos al modo demo */ }
-  usingApi = false;
-  // 2) Modo demo (dentro de la vista previa de Claude, sin backend todavía)
-  try{
-    const res = await window.storage.get('aura:products', true);
-    products = res && res.value ? JSON.parse(res.value) : DEFAULT_PRODUCTS;
-    if(!res){ await saveProducts(); }
-  }catch(e){
-    products = DEFAULT_PRODUCTS;
-    try{ await saveProducts(); }catch(e2){ storageOK = false; }
-  }
-}
-async function saveProducts(){
-  if(usingApi) return; // en modo API cada cambio se guarda directo en el backend (ver funciones de abajo)
-  try{ await window.storage.set('aura:products', JSON.stringify(products), true); }
-  catch(e){ storageOK = false; }
-}
-async function loadCanje(){
-  try{
-    const res = await window.storage.get('aura:canje', true);
-    canjeRequests = res && res.value ? JSON.parse(res.value) : [];
-  }catch(e){ canjeRequests = []; }
-}
-async function saveCanje(){
-  try{ await window.storage.set('aura:canje', JSON.stringify(canjeRequests), true); }
-  catch(e){ storageOK = false; }
-}
-async function loadSettings(){
-  try{
-    const res = await window.storage.get('aura:settings', true);
-    if(res && res.value) SETTINGS = {...SETTINGS, ...JSON.parse(res.value)};
-    else await window.storage.set('aura:settings', JSON.stringify(SETTINGS), true);
-  }catch(e){}
-  // La cotización del dólar vive en el backend real (si está disponible) — se prioriza sobre lo local
-  try{
-    const res = await fetch(apiUrl('/api/settings'));
-    if(res.ok){
-      const data = await res.json();
-      if(data.exchangeRate){ SETTINGS.exchangeRate = data.exchangeRate; }
-    }
-  }catch(e){ /* sin backend disponible todavía, seguimos con el valor local */ }
-}
-async function saveSettings(){
-  try{ await window.storage.set('aura:settings', JSON.stringify(SETTINGS), true); }
-  catch(e){ storageOK = false; }
-}
-
-function toast(msg){
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 2200);
-}
-
-/* ================= WHATSAPP HELPERS ================= */
-function waLink(msg){
-  return `https://wa.me/${SETTINGS.whatsapp}?text=${encodeURIComponent(msg)}`;
-}
-function refreshGlobalWaLinks(){
-  document.getElementById('wa-bar-link').href = waLink('Hola Aura Device, quiero consultar por un iPhone.');
-  document.getElementById('wa-footer-link').href = waLink('Hola Aura Device, quiero consultar por un iPhone.');
-  document.getElementById('ig-link').href = `https://instagram.com/${SETTINGS.instagram}`;
-}
-
-/* ================= RENDER: CATALOG ================= */
-function money(n){ return `U$${n.toLocaleString('en-US')}`; }
-function pesos(n){
-  const rate = Number(SETTINGS.exchangeRate) || 0;
-  if(!rate) return '';
-  const ars = Math.round((n * rate) / 100) * 100; // redondeado a la centena
-  return `$${ars.toLocaleString('es-AR')} ARS`;
-}
-
-function badgeFor(status){
-  if(status==='DISPONIBLE') return '<span class="badge badge-disp">Disponible</span>';
-  if(status==='RESERVADO') return '<span class="badge badge-res">Reservado</span>';
-  return '<span class="badge badge-vend">Vendido</span>';
-}
-
-function populateFilterOptions(){
-  const models = [...new Set(products.map(p=>p.model))].sort();
-  const caps = [...new Set(products.map(p=>p.capacity))].sort();
-  const fm = document.getElementById('f-model');
-  const fc = document.getElementById('f-capacity');
-  fm.innerHTML = '<option value="">Modelo</option>' + models.map(m=>`<option value="${m}">${m}</option>`).join('');
-  fc.innerHTML = '<option value="">Capacidad</option>' + caps.map(c=>`<option value="${c}">${c}</option>`).join('');
-}
-
-function getFilters(){
-  return {
-    model: document.getElementById('f-model').value,
-    capacity: document.getElementById('f-capacity').value,
-    price: document.getElementById('f-price').value,
-    status: document.getElementById('f-status').value,
-  };
-}
-
-function renderCatalog(){
-  const f = getFilters();
-  let list = products.filter(p=>{
-    if(f.model && p.model !== f.model) return false;
-    if(f.capacity && p.capacity !== f.capacity) return false;
-    if(f.status && p.status !== f.status) return false;
-    if(f.price){
-      const [lo,hi] = f.price.split('-').map(Number);
-      if(p.price < lo || p.price > hi) return false;
-    }
-    return true;
-  });
-  const grid = document.getElementById('catalog-grid');
-  const empty = document.getElementById('catalog-empty');
-  if(list.length===0){ grid.innerHTML=''; empty.style.display='block'; return; }
-  empty.style.display='none';
-  grid.innerHTML = list.map(p=>`
-    <div class="card ${p.status==='VENDIDO'?'sold':''}">
-      <div class="card-photo">
-        ${p.featured && p.status!=='VENDIDO' ? '<span class="badge badge-feat">Destacado</span>' : ''}
-        ${badgeFor(p.status)}
-        ${deviceArt(p)}
-      </div>
-      <div class="card-body">
-        <div class="card-model">${p.model}</div>
-        <div class="card-meta">${p.capacity}${p.color ? ' · '+p.color : ''} · Batería ${p.battery}</div>
-        <div class="card-price">${money(p.price)}</div>
-        ${SETTINGS.exchangeRate ? `<div class="card-price-ars">${pesos(p.price)}</div>` : ''}
-        <div class="card-actions">
-          <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="openProduct('${p.id}')">Ver equipo</button>
-        </div>
-      </div>
-    </div>
-  `).join('');
-}
-
-/* ================= PRODUCT DETAIL ================= */
-function openProduct(id){
-  const p = products.find(x=>x.id===id);
-  if(!p) return;
-  const sheet = document.getElementById('pd-sheet');
-  sheet.innerHTML = `
-    <button class="sheet-close" onclick="closeOverlay('pd-overlay')">✕</button>
-    <div class="pd-grid">
-      <div class="pd-photo">${badgeFor(p.status)}${deviceArt(p)}</div>
-      <div>
-        <div class="pd-title">${p.model} ${p.capacity}</div>
-        <div class="pd-price">${money(p.price)}</div>
-        ${SETTINGS.exchangeRate ? `<div class="pd-price-ars">${pesos(p.price)}</div>` : ''}
-        <div class="spec-list">
-          <div class="spec"><span>Color</span><b>${p.color || 'A confirmar'}</b></div>
-          <div class="spec"><span>Capacidad</span><b>${p.capacity}</b></div>
-          <div class="spec"><span>Batería</span><b>${p.battery}</b></div>
-          <div class="spec"><span>Estado</span><b>${p.condition}</b></div>
-        </div>
-        <p style="color:var(--text-dim); font-size:13.5px;">Incluye 30 días de garantía, cable cargador y auriculares inalámbricos de regalo, y envío protegido por Safe Envíos®. Aceptamos efectivo, transferencia, cripto (USDT) y tarjeta de crédito.</p>
-        <div class="pd-actions">
-          <a class="btn btn-wa btn-block" target="_blank" href="${waLink(`Hola Aura Device, estoy interesado en el ${p.model} ${p.capacity} ${p.color} (${money(p.price)}).`)}">💬 Consultar por WhatsApp</a>
-        </div>
-        ${usingApi && SETTINGS.enableCardCheckout && p.status==='DISPONIBLE' ? `
-        <div class="pd-actions">
-          <button class="btn btn-primary btn-block" onclick="startCheckout('${p.id}', this)">💳 Pagar con tarjeta ${pesos(p.price) ? '('+pesos(p.price)+')' : ''}</button>
-        </div>` : ''}
-      </div>
-    </div>
-  `;
-  document.getElementById('pd-overlay').classList.add('show');
-}
-function closeOverlay(id){ document.getElementById(id).classList.remove('show'); }
-
-function checkAdminRoute(){
-  if(location.hash === '#admin-panel'){
-    document.getElementById('gate-overlay').classList.add('show');
-    setTimeout(()=>document.getElementById('gate-password')?.focus(), 50);
-  }
-}
-
-async function submitGate(){
-  const pass = document.getElementById('gate-password').value.trim();
-  const errorEl = document.getElementById('gate-error');
-  errorEl.style.display = 'none';
-  if(!pass){ return; }
-
-  if(usingApi){
-    try{
-      const res = await fetch(apiUrl('/api/admin/verify'), { headers:{'x-admin-token':pass} });
-      if(!res.ok) throw new Error('invalid');
-    }catch(e){
-      errorEl.style.display = 'block';
-      return;
-    }
-  }
-  // En modo demo (sin backend) no hay nada real para verificar contra un servidor,
-  // así que cualquier contraseña no vacía deja pasar (solo evita clicks casuales).
-  adminToken = pass;
-  document.getElementById('gate-password').value = '';
-  closeOverlay('gate-overlay');
-  openAdmin();
-}
-
-async function startCheckout(productId, btnEl){
-  const original = btnEl.textContent;
-  btnEl.textContent = 'Generando pago...';
-  btnEl.disabled = true;
-  try{
-    const res = await fetch(apiUrl('/api/checkout'), {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ productId })
-    });
-    const data = await res.json();
-    if(!res.ok || !data.init_point) throw new Error(data.error || 'Error desconocido');
-    window.location.href = data.init_point;
-  }catch(e){
-    toast('No se pudo iniciar el pago. Probá de nuevo o consultá por WhatsApp.');
-    btnEl.textContent = original;
-    btnEl.disabled = false;
-  }
-}
-
-/* ================= FAQ ================= */
-function renderFaq(){
-  const el = document.getElementById('faq-list');
-  el.innerHTML = FAQS.map((f,i)=>`
-    <div class="faq-item" id="faq-${i}">
-      <button class="faq-q" onclick="toggleFaq(${i})"><span>${f.q}</span><span class="plus">+</span></button>
-      <div class="faq-a"><p>${f.a}</p></div>
-    </div>
-  `).join('');
-}
-function toggleFaq(i){
-  const item = document.getElementById(`faq-${i}`);
-  const a = item.querySelector('.faq-a');
-  const isOpen = item.classList.contains('open');
-  document.querySelectorAll('.faq-item').forEach(el=>{
-    el.classList.remove('open');
-    el.querySelector('.faq-a').style.maxHeight = null;
-  });
-  if(!isOpen){
-    item.classList.add('open');
-    a.style.maxHeight = a.scrollHeight + 'px';
-  }
-}
-
-/* ================= PLAN CANJE FORM ================= */
-document.getElementById('canje-form').addEventListener('submit', async (e)=>{
-  e.preventDefault();
-  const entry = {
-    id: 'c'+Date.now(),
-    date: new Date().toISOString(),
-    modelo: document.getElementById('cj-modelo').value,
-    capacidad: document.getElementById('cj-cap').value,
-    color: document.getElementById('cj-color').value,
-    bateria: document.getElementById('cj-bateria').value,
-    estado: document.getElementById('cj-estado').value,
-    notas: document.getElementById('cj-notas').value,
-    nombre: document.getElementById('cj-nombre').value,
-    tel: document.getElementById('cj-tel').value,
-  };
-  if(usingApi){
-    try{
-      await fetch(apiUrl('/api/canje'), {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify(entry)
-      });
-    }catch(e){ /* si falla el guardado, igual seguimos por WhatsApp */ }
-  }else{
-    canjeRequests.unshift(entry);
-    await saveCanje();
-  }
-  const msg = `Hola Aura Device, quiero cotizar mi Plan Canje:\n- Equipo: ${entry.modelo} ${entry.capacidad} ${entry.color}\n- Batería: ${entry.bateria}\n- Estado: ${entry.estado}\n- Notas: ${entry.notas}\n- Nombre: ${entry.nombre}`;
-  window.open(waLink(msg), '_blank');
-  e.target.reset();
-  toast('Solicitud enviada ✅');
-});
-
-/* ================= ADMIN PANEL ================= */
-let adminTab = 'catalogo';
-function openAdmin(){
-  renderAdmin();
-  document.getElementById('admin-overlay').classList.add('show');
-}
-function renderAdmin(){
-  const sheet = document.getElementById('admin-sheet');
-  sheet.innerHTML = `
-    <button class="sheet-close" onclick="closeOverlay('admin-overlay')">✕</button>
-    <h2 style="font-size:20px; font-weight:750; margin-bottom:4px;">Panel admin</h2>
-    <p style="color:var(--text-dim); font-size:13px; margin-bottom:18px;">
-      ${usingApi
-        ? 'Conectado a tu base de datos real — los cambios quedan guardados de verdad.'
-        : (storageOK ? 'Los cambios se guardan y son visibles para todos los que abran este prototipo.' : 'No se pudo conectar al almacenamiento — los cambios sólo durarán esta sesión.')}
-    </p>
-    <div class="tab-row">
-      <button class="tab-btn ${adminTab==='catalogo'?'active':''}" onclick="setAdminTab('catalogo')">Catálogo</button>
-      <button class="tab-btn ${adminTab==='canje'?'active':''}" onclick="setAdminTab('canje')">Plan Canje (${canjeRequests.length})</button>
-      <button class="tab-btn ${adminTab==='testimonios'?'active':''}" onclick="setAdminTab('testimonios')">Opiniones (${testimonials.length})</button>
-      <button class="tab-btn ${adminTab==='config'?'active':''}" onclick="setAdminTab('config')">Configuración</button>
-    </div>
-    <div id="admin-body"></div>
-  `;
-  renderAdminBody();
-}
-async function setAdminTab(tab){
-  adminTab = tab;
-  if(tab==='canje' && usingApi && adminToken){
-    try{
-      const res = await fetch(apiUrl('/api/canje'), { headers:{'x-admin-token':adminToken} });
-      if(res.ok) canjeRequests = await res.json();
-    }catch(e){ /* si falla, mostramos lo que ya tengamos cargado */ }
-  }
-  renderAdmin();
-}
-
-function renderAdminBody(){
-  const body = document.getElementById('admin-body');
-  if(adminTab==='catalogo'){
-    body.innerHTML = `
-      <div class="admin-panel-grid">
-        <div>
-          <h3 style="font-size:14px; margin-bottom:10px;">Agregar equipo</h3>
-          <div class="form-field"><label>Modelo</label><input id="np-model" placeholder="iPhone 15 Pro"></div>
-          <div class="form-row">
-            <div class="form-field"><label>Capacidad</label><input id="np-cap" placeholder="128GB"></div>
-            <div class="form-field"><label>Color</label><input id="np-color" placeholder="Black"></div>
+        <div class="field">
+          <div class="field-row">
+            <label class="label" for="pass">Contraseña</label>
+            <a href="#">Olvidé mi contraseña</a>
           </div>
-          <div class="form-row">
-            <div class="form-field"><label>Batería</label><input id="np-bat" placeholder="90%"></div>
-            <div class="form-field"><label>Precio (U$)</label><input id="np-price" type="number" placeholder="600"></div>
+          <input class="input" id="pass" type="password" placeholder="Tu contraseña">
+        </div>
+        <button class="btn btn-primary btn-block">Ingresar</button>
+      </div>
+
+      <aside class="panel">
+        <div class="panel-inner">
+          <span class="eyebrow is-brand">Todo conectado</span>
+          <h2>Tus números, en una sola vista.</h2>
+          <p class="lead">Panel con fondo gris azulado, borde suave y sombra amplia.</p>
+          <div class="kpis">
+            <div class="card-ink">
+              <span class="eyebrow" style="color:#9aa1b3">Ventas del mes</span>
+              <div class="figure">$ 15.270,36</div>
+              <div class="delta"><b>−11,8%</b> contra el mes anterior</div>
+            </div>
+            <div class="card">
+              <span class="eyebrow">Margen</span>
+              <div class="figure" style="font-size:1.6rem">38,2%</div>
+              <span class="hint">+2,1 pts</span>
+            </div>
           </div>
-          <div class="form-field"><label>Estado del equipo</label><input id="np-cond" placeholder="Excelente"></div>
-          <div class="form-field"><label>URL de foto real (opcional)</label><input id="np-photo" placeholder="https://..."></div>
-          <p style="font-size:11.5px; color:var(--text-faint); margin:-8px 0 14px;">Si lo dejás vacío, se muestra un render genérico del color del equipo.</p>
-          <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-dim); margin-bottom:14px;">
-            <input type="checkbox" id="np-feat" style="width:auto;"> Destacar en catálogo
-          </label>
-          <button class="btn btn-primary btn-block" onclick="addProduct()">Agregar al catálogo</button>
         </div>
-        <div style="overflow-x:auto;">
-          <table class="admin-table">
-            <thead><tr><th>Foto</th><th>Equipo</th><th>Precio</th><th>Estado</th><th></th></tr></thead>
-            <tbody>
-              ${products.map(p=>`
-                <tr>
-                  <td style="min-width:150px;">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                      <div style="width:30px; height:30px; border-radius:6px; overflow:hidden; flex:0 0 auto; background:${colorHex(p.color)}; display:flex; align-items:center; justify-content:center;">
-                        ${p.photo ? `<img src="${p.photo}" style="width:100%; height:100%; object-fit:cover;">` : ''}
-                      </div>
-                      <input value="${p.photo||''}" placeholder="URL de foto" style="width:110px; background:var(--bg-elev); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:4px 6px; font-size:11px;"
-                        onchange="updateProductField('${p.id}','photo', this.value)">
-                    </div>
-                  </td>
-                  <td>${p.model} ${p.capacity}<br><span style="color:var(--text-faint); font-size:11px;">${p.color} · Bat. ${p.battery}</span></td>
-                  <td>
-                    <input value="${p.price}" type="number" style="width:70px; background:var(--bg-elev); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:4px 6px; font-size:12px;"
-                      onchange="updateProductField('${p.id}','price', Number(this.value))">
-                  </td>
-                  <td>
-                    <select class="status-select" onchange="updateProductField('${p.id}','status', this.value)">
-                      <option ${p.status==='DISPONIBLE'?'selected':''}>DISPONIBLE</option>
-                      <option ${p.status==='RESERVADO'?'selected':''}>RESERVADO</option>
-                      <option ${p.status==='VENDIDO'?'selected':''}>VENDIDO</option>
-                    </select>
-                  </td>
-                  <td>
-                    <div class="admin-row-actions">
-                      <button class="icon-btn" title="Destacar" onclick="toggleFeatured('${p.id}')">${p.featured?'★':'☆'}</button>
-                      <button class="icon-btn" title="Eliminar" onclick="deleteProduct('${p.id}')">🗑</button>
-                    </div>
-                  </td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
+      </aside>
+    </section>
+
+    <!-- Paleta -->
+    <section class="section">
+      <span class="eyebrow">Paleta</span>
+      <h2>Colores</h2>
+      <div class="swatches">
+        <div class="swatch"><div style="background:#fbfaf8"></div><p>Fondo · #FBFAF8</p></div>
+        <div class="swatch"><div style="background:#edf0f7"></div><p>Panel · #EDF0F7</p></div>
+        <div class="swatch"><div style="background:#171923"></div><p>Texto · #171923</p></div>
+        <div class="swatch"><div style="background:#545b6d"></div><p>Secundario · #545B6D</p></div>
+        <div class="swatch"><div style="background:#c8ceda"></div><p>Borde · #C8CEDA</p></div>
+        <div class="swatch"><div style="background:#315efb"></div><p>Primario · #315EFB</p></div>
+        <div class="swatch"><div style="background:#214bd7"></div><p>Enlace · #214BD7</p></div>
+        <div class="swatch"><div style="background:#12141c"></div><p>Tarjeta oscura · #12141C</p></div>
       </div>
-    `;
-  } else if(adminTab==='canje'){
-    body.innerHTML = (usingApi && !adminToken) ? `<div class="empty-state">Pegá tu token de administrador en la pestaña Configuración para ver las solicitudes reales.</div>` :
-      canjeRequests.length===0 ? `<div class="empty-state">Todavía no hay solicitudes de Plan Canje.</div>` : `
-      <table class="admin-table">
-        <thead><tr><th>Equipo</th><th>Estado</th><th>Contacto</th><th>Fecha</th></tr></thead>
-        <tbody>
-          ${canjeRequests.map(c=>`
-            <tr>
-              <td>${c.modelo} ${c.capacidad} ${c.color}<br><span style="color:var(--text-faint); font-size:11px;">Bat. ${c.bateria}</span></td>
-              <td>${c.estado}</td>
-              <td>${c.nombre}<br><span style="color:var(--text-faint); font-size:11px;">${c.tel || c.telefono || ''}</span></td>
-              <td style="font-size:11px; color:var(--text-faint);">${new Date(c.date || c.created_at).toLocaleDateString()}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
-  } else if(adminTab==='testimonios'){
-    body.innerHTML = `
-      <div class="admin-panel-grid">
-        <div>
-          <h3 style="font-size:14px; margin-bottom:10px;">Agregar opinión real</h3>
-          <div class="form-field"><label>Nombre del cliente</label><input id="nt-name" placeholder="Ej: Martín G."></div>
-          <div class="form-field"><label>Ciudad / provincia (opcional)</label><input id="nt-loc" placeholder="Ej: Córdoba"></div>
-          <div class="form-field"><label>Calificación</label>
-            <select id="nt-rating"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option></select>
+    </section>
+
+    <!-- Componentes -->
+    <section class="section">
+      <span class="eyebrow">Componentes</span>
+      <h2>Piezas reutilizables</h2>
+      <div class="grid-3">
+        <div class="card stack">
+          <h3>Botones</h3>
+          <div class="row">
+            <button class="btn btn-primary">Guardar</button>
+            <button class="btn btn-ghost">Cancelar</button>
           </div>
-          <div class="form-field"><label>Comentario</label><textarea id="nt-text" rows="3" placeholder="Comentario real del cliente..."></textarea></div>
-          <button class="btn btn-primary btn-block" onclick="addTestimonial()">Agregar opinión</button>
-          <p style="font-size:11.5px; color:var(--text-faint); margin-top:10px;">Se agrega como reseña real (sin el aviso de "ejemplo"). Cargá solo opiniones que hayan dado clientes de verdad.</p>
         </div>
-        <div>
-          <table class="admin-table">
-            <thead><tr><th>Cliente</th><th>Comentario</th><th></th></tr></thead>
-            <tbody>
-              ${testimonials.map(t=>`
-                <tr>
-                  <td>${t.name}${t.example?' <span style="color:var(--warn); font-size:10px;">(ejemplo)</span>':''}<br><span style="color:var(--text-faint); font-size:11px;">${starsFor(t.rating)}</span></td>
-                  <td style="max-width:220px; font-size:12px; color:var(--text-dim);">${t.text}</td>
-                  <td><button class="icon-btn" title="Eliminar" onclick="deleteTestimonial('${t.id}')">🗑</button></td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
+        <div class="card stack">
+          <h3>Pestañas</h3>
+          <div class="tabs" role="tablist">
+            <button class="tab" role="tab" aria-selected="true">General</button>
+            <button class="tab" role="tab" aria-selected="false">Página web</button>
+            <button class="tab" role="tab" aria-selected="false">Pagos</button>
+          </div>
         </div>
-      </div>
-    `;
-  } else if(adminTab==='config'){
-    body.innerHTML = `
-      <div style="max-width:360px;">
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:18px; font-size:13px;">
-          <span style="width:8px; height:8px; border-radius:50%; background:${usingApi ? 'var(--accent-2)' : 'var(--warn)'};"></span>
-          ${usingApi ? 'Conectado al servidor real — los pagos con tarjeta están activos.' : 'Modo demo (sin servidor conectado) — los pagos con tarjeta están desactivados hasta desplegar el backend.'}
+        <div class="card stack">
+          <h3>Chips</h3>
+          <div class="row">
+            <span class="chip is-on">Activo</span>
+            <span class="chip">Borrador</span>
+            <span class="chip">Plan Pro</span>
+          </div>
         </div>
-        <div class="form-field"><label>Número de WhatsApp (formato internacional, solo números)</label><input id="cfg-wa" value="${SETTINGS.whatsapp}" placeholder="5491100000000"></div>
-        <div class="form-field"><label>Usuario de Instagram</label><input id="cfg-ig" value="${SETTINGS.instagram}" placeholder="auradevice"></div>
-        <div class="form-field"><label>Cotización del dólar (ARS por U$1)</label><input id="cfg-rate" type="number" value="${SETTINGS.exchangeRate||''}" placeholder="1550"></div>
-        <p style="font-size:11.5px; color:var(--text-faint); margin:-8px 0 14px;">Se usa para mostrar el equivalente en pesos y para calcular el monto a cobrar en Mercado Pago. Actualizala seguido.</p>
-        <div class="form-field"><label>URL del backend (dejar vacío si el sitio y el backend están en el mismo dominio)</label><input id="cfg-apibase" value="${SETTINGS.apiBase||''}" placeholder="https://tu-backend.onrender.com"></div>
-        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-dim); margin-bottom:14px;">
-          <input type="checkbox" id="cfg-cardcheckout" style="width:auto;" ${SETTINGS.enableCardCheckout?'checked':''}> Mostrar botón "Pagar con tarjeta" en el sitio
-        </label>
-        <p style="font-size:11.5px; color:var(--text-faint); margin:-8px 0 14px;">Desmarcado por defecto: aunque el backend esté conectado (para guardar el catálogo de forma permanente), la compra sigue siendo solo por WhatsApp hasta que actives esto.</p>
-        <div class="form-field"><label>Token de administrador del backend</label><input id="cfg-admintoken" type="password" placeholder="Se pide de nuevo cada vez que abrís este panel"></div>
-        <p style="font-size:11.5px; color:var(--text-faint); margin:-8px 0 14px;">Es el mismo valor que pusiste como ADMIN_TOKEN al desplegar el backend. No se guarda en ningún lado, solo queda en esta sesión del navegador.</p>
-        <button class="btn btn-primary" onclick="saveConfig()">Guardar configuración</button>
-        <div style="margin-top:28px; padding-top:20px; border-top:1px solid var(--border);">
-          <p style="font-size:12.5px; color:var(--text-dim); margin-bottom:10px;">Si el catálogo no muestra la última lista de precios cargada, podés reemplazar todo el stock guardado por la lista actual del sitio.</p>
-          <button class="btn btn-ghost" onclick="resetToDefaults()">Reemplazar stock por la lista actual</button>
+        <div class="card stack" style="grid-column: span 2">
+          <h3>Formulario</h3>
+          <div class="field">
+            <label class="label" for="name">Nombre del sitio</label>
+            <input class="input" id="name" placeholder="Mi tienda">
+            <span class="hint">Así aparecerá en la pestaña del navegador.</span>
+          </div>
+          <div class="field">
+            <label class="label" for="desc">Descripción</label>
+            <textarea class="textarea" id="desc" placeholder="Contá en una frase qué hacés"></textarea>
+          </div>
+        </div>
+        <div class="card stack">
+          <h3>Tipografía</h3>
+          <span class="eyebrow">Etiqueta mono</span>
+          <div class="h2">Título 2</div>
+          <p class="lead">Párrafo secundario en Manrope.</p>
         </div>
       </div>
-    `;
-  }
-}
-
-async function addProduct(){
-  const model = document.getElementById('np-model').value.trim();
-  const capacity = document.getElementById('np-cap').value.trim();
-  const price = Number(document.getElementById('np-price').value);
-  if(!model || !capacity || !price){ toast('Completá modelo, capacidad y precio'); return; }
-  const newProduct = {
-    model, capacity,
-    color: document.getElementById('np-color').value.trim() || '',
-    battery: document.getElementById('np-bat').value.trim() || '',
-    condition: document.getElementById('np-cond').value.trim() || '',
-    price, status:'DISPONIBLE',
-    photo: document.getElementById('np-photo').value.trim(),
-    featured: document.getElementById('np-feat').checked,
-  };
-  if(usingApi){
-    if(!adminToken){ toast('Ingresá el token de administrador en Configuración'); return; }
-    try{
-      const res = await fetch(apiUrl('/api/products'), {
-        method:'POST', headers:{'Content-Type':'application/json','x-admin-token':adminToken},
-        body: JSON.stringify(newProduct)
-      });
-      if(!res.ok) throw new Error(await res.text());
-      const saved = await res.json();
-      products.unshift({...saved, id:String(saved.id)});
-    }catch(e){ toast('No se pudo agregar (revisá el token)'); return; }
-  }else{
-    products.unshift({id:'p'+Date.now(), ...newProduct});
-    await saveProducts();
-  }
-  populateFilterOptions(); renderCatalog(); renderAdmin();
-  toast('Equipo agregado ✅');
-}
-async function updateProductField(id, field, value){
-  const p = products.find(x=>x.id===id);
-  if(!p) return;
-  const previous = p[field];
-  p[field] = value;
-  if(usingApi){
-    if(!adminToken){ toast('Ingresá el token de administrador en Configuración'); p[field]=previous; renderCatalog(); return; }
-    try{
-      const res = await fetch(apiUrl(`/api/products/${id}`), {
-        method:'PUT', headers:{'Content-Type':'application/json','x-admin-token':adminToken},
-        body: JSON.stringify({[field]: value})
-      });
-      if(!res.ok) throw new Error(await res.text());
-    }catch(e){ toast('No se pudo guardar el cambio'); p[field]=previous; }
-  }else{
-    await saveProducts();
-  }
-  renderCatalog();
-  if(field==='photo') renderAdmin();
-}
-async function toggleFeatured(id){
-  const p = products.find(x=>x.id===id);
-  if(!p) return;
-  await updateProductField(id, 'featured', !p.featured);
-  renderAdmin();
-}
-async function deleteProduct(id){
-  if(usingApi){
-    if(!adminToken){ toast('Ingresá el token de administrador en Configuración'); return; }
-    try{
-      const res = await fetch(apiUrl(`/api/products/${id}`), { method:'DELETE', headers:{'x-admin-token':adminToken} });
-      if(!res.ok) throw new Error(await res.text());
-    }catch(e){ toast('No se pudo eliminar (revisá el token)'); return; }
-  }
-  products = products.filter(x=>x.id!==id);
-  if(!usingApi) await saveProducts();
-  populateFilterOptions(); renderCatalog(); renderAdmin();
-  toast('Equipo eliminado');
-}
-async function saveConfig(){
-  SETTINGS.whatsapp = document.getElementById('cfg-wa').value.trim();
-  SETTINGS.instagram = document.getElementById('cfg-ig').value.trim();
-  SETTINGS.exchangeRate = Number(document.getElementById('cfg-rate').value) || 0;
-  SETTINGS.apiBase = document.getElementById('cfg-apibase').value.trim().replace(/\/$/,'');
-  SETTINGS.enableCardCheckout = document.getElementById('cfg-cardcheckout').checked;
-  const tokenInput = document.getElementById('cfg-admintoken').value.trim();
-  if(tokenInput) adminToken = tokenInput; // solo en memoria, no se persiste
-  await saveSettings();
-  let rateSyncedToServer = true;
-  if(usingApi){
-    if(!adminToken){
-      rateSyncedToServer = false;
-    }else{
-      try{
-        const res = await fetch(apiUrl('/api/settings'), {
-          method:'PUT', headers:{'Content-Type':'application/json','x-admin-token':adminToken},
-          body: JSON.stringify({ exchangeRate: SETTINGS.exchangeRate })
-        });
-        if(!res.ok) rateSyncedToServer = false;
-      }catch(e){ rateSyncedToServer = false; }
-    }
-  }
-  refreshGlobalWaLinks();
-  renderCatalog();
-  if(usingApi && !rateSyncedToServer){
-    toast('⚠️ Guardado solo en esta sesión — falta el token para guardarlo en el servidor');
-  }else{
-    toast('Configuración guardada ✅ — recargá la página si cambiaste la URL del backend');
-  }
-}
-async function addTestimonial(){
-  const name = document.getElementById('nt-name').value.trim();
-  const text = document.getElementById('nt-text').value.trim();
-  if(!name || !text){ toast('Completá nombre y comentario'); return; }
-  const newTestimonial = {
-    name,
-    location: document.getElementById('nt-loc').value.trim(),
-    rating: Number(document.getElementById('nt-rating').value),
-    text,
-  };
-  if(usingApi){
-    if(!adminToken){ toast('Ingresá el token de administrador en Configuración'); return; }
-    try{
-      const res = await fetch(apiUrl('/api/testimonials'), {
-        method:'POST', headers:{'Content-Type':'application/json','x-admin-token':adminToken},
-        body: JSON.stringify(newTestimonial)
-      });
-      if(!res.ok) throw new Error(await res.text());
-      const saved = await res.json();
-      testimonials = testimonials.filter(t=>!t.example); // ya no hace falta mostrar los de ejemplo
-      testimonials.push({...saved, id:String(saved.id), example:false});
-    }catch(e){ toast('No se pudo agregar (revisá el token)'); return; }
-  }else{
-    testimonials.push({id:'t'+Date.now(), ...newTestimonial, example:false});
-    await saveTestimonials();
-  }
-  renderTestimonials(); renderAdmin();
-  toast('Opinión agregada ✅');
-}
-async function deleteTestimonial(id){
-  const t = testimonials.find(x=>x.id===id);
-  if(usingApi && t && !t.example){
-    if(!adminToken){ toast('Ingresá el token de administrador en Configuración'); return; }
-    try{
-      const res = await fetch(apiUrl(`/api/testimonials/${id}`), { method:'DELETE', headers:{'x-admin-token':adminToken} });
-      if(!res.ok) throw new Error(await res.text());
-    }catch(e){ toast('No se pudo eliminar (revisá el token)'); return; }
-  }
-  testimonials = testimonials.filter(t=>t.id!==id);
-  if(!usingApi) await saveTestimonials();
-  renderTestimonials(); renderAdmin();
-  toast('Opinión eliminada');
-}
-async function resetToDefaults(){
-  if(usingApi){ toast('En modo servidor real, el stock se administra en la base de datos — no se puede resetear desde acá.'); return; }
-  if(!confirm('Esto reemplaza TODO el stock guardado por la lista actual del sitio. ¿Continuar?')) return;
-  products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
-  await saveProducts();
-  populateFilterOptions(); renderCatalog(); renderAdmin();
-  toast('Stock reemplazado ✅');
-}
-
-/* ================= INIT ================= */
-window.addEventListener('hashchange', checkAdminRoute);
-['f-model','f-capacity','f-price','f-status'].forEach(id=>{
-  document.getElementById(id).addEventListener('change', renderCatalog);
-});
-document.getElementById('foot-year').textContent = new Date().getFullYear();
-
-(async function init(){
-  await loadSettings();
-  await Promise.all([loadProducts(), loadCanje(), loadTestimonials()]);
-  populateFilterOptions();
-  renderCatalog();
-  renderFaq();
-  renderTestimonials();
-  refreshGlobalWaLinks();
-  checkAdminRoute(); // recién ahora sabemos si hay backend real conectado (usingApi)
-  document.getElementById('gate-password')?.addEventListener('keydown', (e)=>{
-    if(e.key==='Enter') submitGate();
-  });
-})();
-</script>
+    </section>
+  </main>
 </body>
 </html>
