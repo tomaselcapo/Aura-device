@@ -212,7 +212,7 @@
 
     <!-- BENEFICIOS -->
     <section class="wrap perks">
-      <div class="perk"><div class="ico">💳</div><h3>Hasta <span data-cuotas>12</span> cuotas</h3><p>Con tarjeta de crédito. Consultá el valor de cada cuota por WhatsApp.</p></div>
+      <div class="perk"><div class="ico">💳</div><h3>Hasta <span data-cuotas>12</span> cuotas</h3><p>Con tarjeta de crédito. El valor de cada cuota está en cada equipo.</p></div>
       <div class="perk"><div class="ico">🔋</div><h3>Batería a la vista</h3><p>Cada equipo muestra su salud de batería real, sin sorpresas.</p></div>
       <div class="perk"><div class="ico">💱</div><h3>Precio en pesos al día</h3><p>Precio en dólares y en pesos con la cotización de hoy.</p></div>
       <div class="perk"><div class="ico">💬</div><h3>Te respondemos rápido</h3><p>Consultá por cualquier equipo y coordinamos la compra.</p></div>
@@ -248,7 +248,7 @@
         <div class="pay-card dark">
           <span class="eyebrow" style="color:#9fb2ff">Financiación</span>
           <div class="big">Hasta <span data-cuotas>12</span> cuotas</div>
-          <p style="color:#c6cad6;margin:0">Con tarjeta de crédito. Te pasamos el valor exacto de cada cuota por WhatsApp.</p>
+          <p style="color:#c6cad6;margin:0">Con tarjeta de crédito. El valor de cada cuota está en cada equipo.</p>
         </div>
         <div class="pay-card light">
           <span class="eyebrow">Formas de pago</span>
@@ -256,6 +256,7 @@
           <div class="methods">
             <span>Tarjeta</span><span>Transferencia</span><span>Efectivo</span><span>Dólares</span><span>Cripto / USDT</span>
           </div>
+          <p class="muted" id="recargos" style="margin:16px 0 0;font-size:.9rem"></p>
         </div>
       </div>
     </section>
@@ -295,72 +296,17 @@
 
   <script>
 /* =========================================================
-   CATÁLOGO DE AURA DEVICE — editá este archivo para actualizar la web
-   ---------------------------------------------------------
-   - modelo:    nombre del equipo
-   - gb:        capacidad
-   - color:     color (también define el color del dibujo si no hay foto)
-   - bateria:   salud de batería, por ejemplo "89%" o "79% a 86%"
-   - usd:       precio en dólares (el precio en pesos se calcula solo)
-   - stock:     cuántos hay (si es más de 1 muestra "X disponibles")
-   - foto:      opcional. Si no la ponés, se busca sola en la carpeta "fotos"
-                con el nombre del modelo y color, ej: fotos/iphone-14-pro-oro.webp
-   - estado:    opcional, ej: "Tester" (aparece como etiqueta)
-   - nuevo:     true para marcarlo como "Recién ingresado"
-   - destacado: true para que aparezca primero
-   - usd: null  muestra "Consultar precio"
-   - pago:      opcional, link de pago de Mercado Pago, ej: pago: "https://mpago.la/1AbCdEf"
-                Si lo ponés, aparece el botón "Comprar". Cuando se venda, borrá
-                la línea del equipo y desactivá el link en Mercado Pago.
+   El catálogo y los datos de la tienda están en catalogo.json.
+   Se editan desde la consola: auradevice.com.ar/admin.html
+   Lo de abajo es solo un respaldo por si catalogo.json no carga.
    ========================================================= */
-
-const CONFIG = {
-  marca: "Aura Device",
-  whatsapp: "5491156122720",          // solo números, con código de país
-  cotizacion: 1680,                   // pesos por dólar: cambialo cuando cambie
-  direccion: "Uruguay 367",           // agregá ciudad o barrio
-  horario: "Lunes a viernes de 10 a 20 h",
-  instagram: "",                      // ej: "auradevice" (dejá vacío para ocultarlo)
-  cuotas: 12,
+let CONFIG = {
+  marca: "Aura Device", whatsapp: "5491156122720", cotizacion: 1680,
+  direccion: "Uruguay 367", horario: "Lunes a viernes de 10 a 20 h", instagram: "",
+  recargoTransferencia: 4, recargoTarjeta: 8, cuotas: 12, interesCuotas: 50,
 };
-
-const PRODUCTOS = [
-  { modelo: "iPhone 16",         gb: 128, color: "Ultramarino",     bateria: "89%",       usd: 600,  stock: 1, destacado: true },
-  { modelo: "iPhone 15 Pro",     gb: 256, color: "Titanio Azul",    bateria: "79% a 86%", usd: 580,  stock: 2, destacado: true },
-  { modelo: "iPhone 15 Pro",     gb: 256, color: "Titanio Azul",    bateria: "82%",       usd: 585,  stock: 1 },
-  { modelo: "iPhone 15 Pro",     gb: 256, color: "Titanio Azul",    bateria: "86%",       usd: 610,  stock: 1 },
-  { modelo: "iPhone 15 Pro",     gb: 256, color: "Titanio Natural", bateria: "78%",       usd: 580,  stock: 1, destacado: true },
-  { modelo: "iPhone 15 Pro",     gb: 128, color: "Titanio Blanco",  bateria: "100%",      usd: 580,  stock: 1, destacado: true },
-  { modelo: "iPhone 15",         gb: 128, color: "Negro",           bateria: "75% a 85%", usd: 480,  stock: 6, destacado: true },
-  { modelo: "iPhone 15",         gb: 128, color: "Verde",           bateria: "82%",       usd: 490,  stock: 1 },
-  { modelo: "iPhone 14 Pro Max", gb: 256, color: "Negro Espacial",  bateria: "84%",       usd: 620,  stock: 1, nuevo: true },
-  { modelo: "iPhone 14 Pro Max", gb: 128, color: "Negro Espacial",  bateria: "82%",       usd: 600,  stock: 1 },
-  { modelo: "iPhone 14 Pro",     gb: 256, color: "Morado Profundo", bateria: "71% a 79%", usd: 500,  stock: 6, nuevo: true },
-  { modelo: "iPhone 14 Pro",     gb: 256, color: "Negro Espacial",  bateria: "72% a 77%", usd: 500,  stock: 5 },
-  { modelo: "iPhone 14 Pro",     gb: 256, color: "Oro",             bateria: "73% a 76%", usd: 500,  stock: 2 },
-  { modelo: "iPhone 14 Pro",     gb: 128, color: "Morado Profundo", bateria: "80% a 85%", usd: 470,  stock: 2, nuevo: true },
-  { modelo: "iPhone 14 Pro",     gb: 128, color: "Negro Espacial",  bateria: "82% a 84%", usd: 470,  stock: 3, nuevo: true },
-  { modelo: "iPhone 14 Pro",     gb: 128, color: "Negro Espacial",  bateria: "78%",       usd: null, stock: 1 },
-  { modelo: "iPhone 14 Pro",     gb: 128, color: "Oro",             bateria: "75% a 77%", usd: 470,  stock: 2 },
-  { modelo: "iPhone 14 Pro",     gb: 128, color: "Plata",           bateria: "83%",       usd: 470,  stock: 1 },
-  { modelo: "iPhone 14 Plus",    gb: 128, color: "Medianoche",      bateria: "85%",       usd: 400,  stock: 1 },
-  { modelo: "iPhone 14",         gb: 128, color: "Morado",          bateria: "100%",      usd: 375,  stock: 1 },
-  { modelo: "iPhone 14",         gb: 128, color: "Amarillo",        bateria: "83%",       usd: 375,  stock: 1 },
-  { modelo: "iPhone 14",         gb: 128, color: "Medianoche",      bateria: "86%",       usd: 365,  stock: 1 },
-  { modelo: "iPhone 13 Pro Max", gb: 128, color: "Azul Sierra",     bateria: "85%",       usd: null, stock: 1 },
-  { modelo: "iPhone 13 Pro",     gb: 128, color: "Azul Sierra",     bateria: "78%",       usd: null, stock: 1 },
-  { modelo: "iPhone 13",         gb: 128, color: "Medianoche",      bateria: "100%",      usd: 330,  stock: 1 },
-  { modelo: "iPhone 13",         gb: 128, color: "Medianoche",      bateria: "77% a 78%", usd: null, stock: 2 },
-  { modelo: "iPhone 13",         gb: 128, color: "Starlight",       bateria: "74%",       usd: null, stock: 1 },
-  { modelo: "iPhone 12 Pro",     gb: 128, color: "Grafito",         bateria: "80%",       usd: null, stock: 1, estado: "Tester" },
-  { modelo: "iPhone 12 Pro",     gb: 128, color: "Grafito",         bateria: "70%",       usd: null, stock: 1 },
-  { modelo: "iPhone 12",         gb: 128, color: "Azul",            bateria: "86%",       usd: null, stock: 1 },
-  { modelo: "iPhone 11 Pro Max", gb: 64,  color: "Gris Espacial",   bateria: "75%",       usd: null, stock: 1 },
-  { modelo: "iPhone 11",         gb: 128, color: "Negro",           bateria: "74%",       usd: null, stock: 1 },
-  { modelo: "iPhone 11",         gb: 64,  color: "Negro",           bateria: "80%",       usd: null, stock: 1 },
-  { modelo: "iPhone 11",         gb: 64,  color: "Mix",             bateria: "80%",       usd: null, stock: 1 },
-];
-</script>
+let PRODUCTOS = [];
+  </script>
   <script>
     // Colores aproximados para el dibujo cuando no hay foto
     const COLORES = {
@@ -372,9 +318,14 @@ const PRODUCTOS = [
       "plata": ["#f0f0ee", "#cfd0cd"], "azul sierra": ["#a9bfd6", "#7690ad"], "grafito": ["#5a5b5f", "#333438"],
       "starlight": ["#f3eee4", "#d6cfbf"], "gris espacial": ["#6a6c72", "#3d3f45"],
     };
-    // Nombre de archivo automático: "iPhone 14 Pro" + "Oro" -> fotos/iphone-14-pro-oro.webp
-    const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const fotoDe = p => p.foto || `fotos/${slug(p.modelo + " " + p.color)}.webp`;
+    const PREVIEW = new URLSearchParams(location.search).has("preview");
+    const slug = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    // Foto: la elegida, o la automática "fotos/modelo-color.webp". Solo rutas locales, https o imágenes de vista previa.
+    const fotoDe = p => {
+      const f = String(p.foto || "");
+      if (/^(fotos\/[\w.\-]+|https:\/\/[^\s"'<>]+|data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+)$/.test(f)) return f;
+      return `fotos/${slug(p.modelo + " " + p.color)}.webp`;
+    };
     // Solo acepta links de Mercado Pago, para evitar errores de tipeo
     const linkPago = p => {
       if (!p.pago) return "";
@@ -386,30 +337,53 @@ const PRODUCTOS = [
     };
     const $ = (s, el = document) => el.querySelector(s);
     const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+    const num = (v, d = 0) => (Number.isFinite(Number(v)) && v !== "" && v !== null ? Number(v) : d);
     const fmtUSD = n => "US$ " + n.toLocaleString("es-AR");
     const fmtARS = n => "$ " + Math.round(n).toLocaleString("es-AR");
-    const waLink = msg => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
-    const batMax = b => Math.max(...String(b).match(/\d+/g).map(Number));
-    const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const waLink = msg => `https://wa.me/${String(CONFIG.whatsapp).replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
+    const batMax = b => { const m = String(b || "").match(/\d+/g); return m ? Math.max(...m.map(Number)) : 0; };
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const visibles = () => PRODUCTOS.filter(p => !p.oculto && num(p.stock, 1) > 0);
 
-    // Datos generales
-    $$("[data-marca]").forEach(el => el.textContent = CONFIG.marca);
-    $$("[data-cuotas]").forEach(el => el.textContent = CONFIG.cuotas);
-    $$("[data-direccion]").forEach(el => el.textContent = CONFIG.direccion);
-    $$("[data-horario]").forEach(el => el.textContent = CONFIG.horario);
-    $$("[data-wa]").forEach(el => { el.href = waLink(`¡Hola ${CONFIG.marca}! Quería hacer una consulta.`); el.target = "_blank"; el.rel = "noopener"; });
-    $("[data-desde]").textContent = fmtUSD(Math.min(...PRODUCTOS.filter(p => p.usd).map(p => p.usd)));
-    $("#year").textContent = new Date().getFullYear();
-    const mapQ = encodeURIComponent(CONFIG.direccion);
-    $("#mapsLink").href = `https://www.google.com/maps/search/?api=1&query=${mapQ}`;
-    $("#mapFrame").src = `https://www.google.com/maps?q=${mapQ}&output=embed`;
-    if (CONFIG.instagram) { $("#igRow").hidden = false; $("#igLink").href = `https://instagram.com/${CONFIG.instagram}`; $("#igLink").textContent = "@" + CONFIG.instagram; }
+    function usar(data) {
+      if (!data || typeof data !== "object") return;
+      if (data.config) CONFIG = { ...CONFIG, ...data.config };
+      if (Array.isArray(data.productos)) PRODUCTOS = data.productos;
+    }
+
+    // Datos generales de la tienda
+    function aplicarDatos() {
+      const cuotas = num(CONFIG.cuotas, 1);
+      $$("[data-marca]").forEach(el => el.textContent = CONFIG.marca);
+      $$("[data-cuotas]").forEach(el => el.textContent = cuotas);
+      $$("[data-direccion]").forEach(el => el.textContent = CONFIG.direccion);
+      $$("[data-horario]").forEach(el => el.textContent = CONFIG.horario);
+      $$("[data-wa]").forEach(el => { el.href = waLink(`¡Hola ${CONFIG.marca}! Quería hacer una consulta.`); el.target = "_blank"; el.rel = "noopener"; });
+      const precios = visibles().filter(p => num(p.usd) > 0).map(p => num(p.usd));
+      $("[data-desde]").textContent = precios.length ? fmtUSD(Math.min(...precios)) : "—";
+      $("#year").textContent = new Date().getFullYear();
+      const mapQ = encodeURIComponent(CONFIG.direccion || "");
+      $("#mapsLink").href = `https://www.google.com/maps/search/?api=1&query=${mapQ}`;
+      const mapSrc = `https://www.google.com/maps?q=${mapQ}&output=embed`;
+      if ($("#mapFrame").getAttribute("src") !== mapSrc) $("#mapFrame").src = mapSrc;
+      const ig = String(CONFIG.instagram || "").replace(/^@/, "").trim();
+      $("#igRow").hidden = !ig;
+      if (ig) { $("#igLink").href = `https://instagram.com/${encodeURIComponent(ig)}`; $("#igLink").textContent = "@" + ig; }
+      const notas = ["Precios en efectivo."];
+      if (num(CONFIG.recargoTransferencia)) notas.push(`Transferencia +${num(CONFIG.recargoTransferencia)}%.`);
+      if (num(CONFIG.recargoTarjeta)) notas.push(`Tarjeta en un pago +${num(CONFIG.recargoTarjeta)}%.`);
+      $("#recargos").textContent = notas.join(" ");
+      document.title = `${CONFIG.marca} · iPhones seminuevos`;
+    }
 
     // Catálogo
     let gb = "todas";
-    const capacidades = [...new Set(PRODUCTOS.map(p => p.gb))].sort((a, b) => a - b);
-    $("#gbChips").innerHTML = ["todas", ...capacidades].map(c =>
-      `<button class="chip" data-gb="${c}" aria-pressed="${c === gb}">${c === "todas" ? "Todas" : c + " GB"}</button>`).join("");
+    function armarFiltros() {
+      const capacidades = [...new Set(visibles().map(p => num(p.gb)))].filter(Boolean).sort((a, b) => a - b);
+      if (gb !== "todas" && !capacidades.includes(Number(gb))) gb = "todas";
+      $("#gbChips").innerHTML = ["todas", ...capacidades].map(c =>
+        `<button class="chip" data-gb="${c}" aria-pressed="${String(c) === String(gb)}">${c === "todas" ? "Todas" : c + " GB"}</button>`).join("");
+    }
     $("#gbChips").addEventListener("click", e => {
       const b = e.target.closest("[data-gb]"); if (!b) return;
       gb = b.dataset.gb; $$("#gbChips .chip").forEach(c => c.setAttribute("aria-pressed", c === b)); render();
@@ -418,52 +392,75 @@ const PRODUCTOS = [
     $("#sort").addEventListener("change", render);
 
     function phoneArt(color) {
-      const [a, b] = COLORES[color.toLowerCase()] || ["#d9dde6", "#aab1c0"];
+      const [a, b] = COLORES[String(color).toLowerCase()] || ["#d9dde6", "#aab1c0"];
       return `<div class="phone" style="background:linear-gradient(160deg,${a},${b})"></div>`;
     }
 
     function card(p) {
+      const usd = num(p.usd), stock = num(p.stock, 1), gbs = num(p.gb);
       const lvl = Math.min(100, batMax(p.bateria));
-      const precioTxt = p.usd ? ` a ${fmtUSD(p.usd)}` : "";
-      const msg = `¡Hola ${CONFIG.marca}! Me interesa el ${p.modelo} de ${p.gb} GB en ${p.color} (batería ${p.bateria})${precioTxt}. ¿Sigue disponible?`;
+      const precioTxt = usd ? ` a ${fmtUSD(usd)}` : "";
+      const msg = `¡Hola ${CONFIG.marca}! Me interesa el ${p.modelo} de ${gbs} GB en ${p.color} (batería ${p.bateria})${precioTxt}. ¿Sigue disponible?`;
       const art = phoneArt(p.color).replace(/"/g, "&quot;");
+      const ars = usd * num(CONFIG.cotizacion);
+      const cuotas = num(CONFIG.cuotas, 1);
+      const cuotaTxt = usd && cuotas > 1 ? `o ${cuotas} cuotas de ${fmtARS(ars * (1 + num(CONFIG.interesCuotas) / 100) / cuotas)}` : "";
       return `<article class="item">
         <div class="pic">
           <img src="${esc(fotoDe(p))}" alt="${esc(p.modelo + " " + p.color)}" loading="lazy" onerror="this.outerHTML='${art}'">
           ${p.estado ? `<span class="tag">${esc(p.estado)}</span>` : p.nuevo ? `<span class="tag">Recién ingresado</span>` : ""}
-          ${p.stock > 1 ? `<span class="tag stock">${p.stock} disponibles</span>` : ""}
+          ${stock > 1 ? `<span class="tag stock">${stock} disponibles</span>` : ""}
         </div>
         <div class="body">
           <h3>${esc(p.modelo)}</h3>
-          <div class="specs">${p.gb} GB · ${esc(p.color)}</div>
-          <div class="bat"><i style="--lvl:calc(${lvl}% - 3px)"></i>Batería ${esc(p.bateria)}</div>
-          <div class="price">${p.usd ? `<b>${fmtUSD(p.usd)}</b><span>${fmtARS(p.usd * CONFIG.cotizacion)}</span>` : `<b style="font-size:1rem">Consultar precio</b>`}</div>
+          <div class="specs">${gbs} GB · ${esc(p.color)}</div>
+          ${p.bateria ? `<div class="bat"><i style="--lvl:calc(${lvl}% - 3px)"></i>Batería ${esc(p.bateria)}</div>` : ""}
+          <div class="price">${usd ? `<b>${fmtUSD(usd)}</b><span>${fmtARS(ars)}</span>` : `<b style="font-size:1rem">Consultar precio</b>`}</div>
+          ${cuotaTxt ? `<div class="cuota">${cuotaTxt}</div>` : ""}
           ${linkPago(p)
             ? `<div class="buy">
                  <a class="btn btn-primary" href="${esc(linkPago(p))}" target="_blank" rel="noopener">Comprar</a>
-                 <a class="btn btn-ghost" href="${waLink(msg)}" target="_blank" rel="noopener">Consultar</a>
+                 <a class="btn btn-ghost" href="${esc(waLink(msg))}" target="_blank" rel="noopener">Consultar</a>
                </div>
                <div class="pay-note">Pago seguro con Mercado Pago</div>`
-            : `<a class="btn btn-primary" href="${waLink(msg)}" target="_blank" rel="noopener">Consultar</a>`}
+            : `<a class="btn btn-primary" href="${esc(waLink(msg))}" target="_blank" rel="noopener">Consultar</a>`}
         </div>
       </article>`;
     }
 
     function render() {
       const q = $("#q").value.trim().toLowerCase();
-      let list = PRODUCTOS.filter(p =>
-        (gb === "todas" || String(p.gb) === gb) &&
+      let list = visibles().filter(p =>
+        (gb === "todas" || String(num(p.gb)) === String(gb)) &&
         (!q || `${p.modelo} ${p.color} ${p.gb}gb ${p.gb} gb`.toLowerCase().includes(q)));
       const s = $("#sort").value;
-      if (s === "asc") list.sort((a, b) => (a.usd ?? 1e9) - (b.usd ?? 1e9));
-      if (s === "desc") list.sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1));
+      if (s === "asc") list.sort((a, b) => (num(a.usd) || 1e9) - (num(b.usd) || 1e9));
+      if (s === "desc") list.sort((a, b) => num(b.usd, -1) - num(a.usd, -1));
       if (s === "bat") list.sort((a, b) => batMax(b.bateria) - batMax(a.bateria));
       if (s === "rec") list.sort((a, b) => (b.destacado || b.nuevo ? 1 : 0) - (a.destacado || a.nuevo ? 1 : 0));
-      const total = list.reduce((n, p) => n + (p.stock || 1), 0);
+      const total = list.reduce((n, p) => n + num(p.stock, 1), 0);
       $("#count").textContent = `${total} ${total === 1 ? "equipo disponible" : "equipos disponibles"}`;
-      $("#grid").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">No encontramos equipos con esa búsqueda. <a href="${waLink("¡Hola! Estoy buscando un iPhone que no vi en la web.")}" target="_blank" rel="noopener">Preguntanos por WhatsApp</a>.</div>`;
+      $("#grid").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">No encontramos equipos con esa búsqueda. <a href="${esc(waLink("¡Hola! Estoy buscando un iPhone que no vi en la web."))}" target="_blank" rel="noopener">Preguntanos por WhatsApp</a>.</div>`;
     }
-    render();
+
+    function aplicar() { aplicarDatos(); armarFiltros(); render(); }
+
+    if (PREVIEW && window.parent !== window) {
+      // Vista previa dentro de la consola: los datos llegan desde admin.html (mismo sitio)
+      window.addEventListener("message", e => {
+        const mismoSitio = e.origin === location.origin || (location.protocol === "file:" && e.origin === "null");
+        if (e.source !== window.parent || !mismoSitio) return;
+        if (e.data && e.data.type === "aura-preview") { usar(e.data.data); aplicar(); }
+      });
+      aplicar();
+      window.parent.postMessage({ type: "aura-ready" }, location.protocol === "file:" ? "*" : location.origin);
+    } else {
+      fetch("catalogo.json?v=" + Date.now(), { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(usar)
+        .catch(() => {})
+        .finally(aplicar);
+    }
   </script>
 </body>
 </html>

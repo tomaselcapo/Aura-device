@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Consola · Aura Device</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f3f0; --side: #fbfaf8; --card: #fff; --text: #14161f; --muted: #5a6175; --soft: #8a91a3;
+      --border: #e1e4ec; --primary: #2f5cf6; --dark: #14161f; --ok: #1fa855; --warn: #e8890c; --bad: #e5484d;
+      --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: var(--font); color: var(--text); background: var(--bg); font-size: 14px; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; color: inherit; }
+    .hidden { display: none !important; }
+
+    /* Barra superior */
+    .bar { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid var(--border); position: relative; z-index: 5; }
+    .bar .left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .bar h1 { font-size: 1.05rem; margin: 0; letter-spacing: -.03em; white-space: nowrap; }
+    .pill { font: 600 .66rem var(--mono); text-transform: uppercase; letter-spacing: .06em; border: 1px solid var(--border); border-radius: 999px; padding: 4px 9px; color: var(--muted); }
+    .status { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .82rem; white-space: nowrap; }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--soft); }
+    .status.dirty::before { background: var(--warn); }
+    .status.ok::before { background: var(--ok); }
+    .bar .right { display: flex; align-items: center; gap: 8px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 700; font-size: .86rem; cursor: pointer; text-decoration: none; white-space: nowrap; }
+    .btn:hover { border-color: #c3c8d4; }
+    .btn.dark { background: var(--dark); border-color: var(--dark); color: #fff; }
+    .btn.dark:hover { background: #2a2d3a; }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.danger { color: var(--bad); }
+    .btn.sm { height: 32px; padding: 0 11px; font-size: .8rem; border-radius: 9px; }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .seg { display: inline-flex; padding: 3px; border: 1px solid var(--border); border-radius: 11px; background: #f6f6f4; }
+    .seg button { border: 0; background: none; height: 32px; padding: 0 12px; border-radius: 8px; font-weight: 650; color: var(--muted); cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+    /* Distribución */
+    .layout { display: grid; grid-template-columns: 420px 1fr; height: calc(100% - 60px); }
+    .side { background: var(--side); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+    .tabs { display: flex; gap: 4px; padding: 12px 14px 0; border-bottom: 1px solid var(--border); }
+    .tabs button { border: 0; background: none; padding: 10px 12px; font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .tabs button[aria-selected="true"] { color: var(--text); border-color: var(--text); }
+    .panel { flex: 1; overflow: auto; padding: 16px 18px 40px; }
+    .stage { padding: 20px; overflow: hidden; display: flex; justify-content: center; }
+    .frame { width: 100%; height: 100%; background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 60px -40px rgba(20,22,31,.35); transition: width .25s; }
+    .frame.cel { width: 400px; }
+    .chrome { height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-bottom: 1px solid var(--border); background: #fafafa; flex: none; }
+    .chrome i { width: 9px; height: 9px; border-radius: 50%; background: #dcdfe6; }
+    .chrome span { margin-left: 12px; font: 500 .74rem var(--mono); color: var(--soft); }
+    .frame iframe { flex: 1; width: 100%; border: 0; }
+
+    /* Formularios */
+    h2 { font-size: 1rem; margin: 0 0 4px; letter-spacing: -.02em; }
+    .hint { color: var(--muted); font-size: .8rem; line-height: 1.45; margin: 0; }
+    .group { padding: 16px 0; border-bottom: 1px solid var(--border); display: grid; gap: 10px; }
+    .group:last-child { border-bottom: 0; }
+    label.f { display: grid; gap: 5px; font-weight: 650; font-size: .8rem; color: #353a47; }
+    .in { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-size: .9rem; }
+    .in:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(47,92,246,.15); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .suffix { position: relative; }
+    .suffix .in { padding-right: 36px; }
+    .suffix span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--soft); font-size: .85rem; }
+    .example { font: 500 .76rem var(--mono); color: var(--muted); background: #f1f2f6; border-radius: 8px; padding: 8px 10px; }
+    .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+    .checks label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 650; font-size: .8rem; cursor: pointer; }
+    .checks input { accent-color: var(--primary); }
+    .warn { color: var(--bad); font-size: .76rem; }
+
+    /* Lista de equipos */
+    .tools { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tools .in { flex: 1; }
+    .summary { color: var(--muted); font-size: .8rem; margin: 0 0 10px; }
+    .list { display: grid; gap: 8px; }
+    .eq { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .eq.open { border-color: #c3c8d4; box-shadow: 0 8px 20px -14px rgba(20,22,31,.35); }
+    .eq.off .head { opacity: .55; }
+    .head { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; cursor: pointer; }
+    .thumb { width: 44px; height: 44px; border-radius: 10px; background: #eef1f7; display: grid; place-items: center; overflow: hidden; }
+    .thumb img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; padding: 3px; }
+    .head b { display: block; font-size: .9rem; letter-spacing: -.01em; }
+    .head small { color: var(--muted); font-size: .76rem; }
+    .head .r { text-align: right; }
+    .head .r b { font-family: var(--mono); font-size: .85rem; }
+    .badges { display: flex; gap: 4px; justify-content: flex-end; margin-top: 3px; }
+    .badge { font: 600 .6rem var(--mono); text-transform: uppercase; letter-spacing: .04em; padding: 2px 6px; border-radius: 6px; background: #f1f2f6; color: var(--muted); }
+    .badge.blue { background: rgba(47,92,246,.1); color: var(--primary); }
+    .badge.green { background: rgba(31,168,85,.12); color: #15803d; }
+    .badge.orange { background: rgba(232,137,12,.12); color: #b45309; }
+    .body { padding: 4px 14px 14px; display: grid; gap: 10px; border-top: 1px solid var(--border); background: #fcfcfb; }
+    .body .pad { height: 6px; }
+    .photo { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; }
+    .photo .thumb { width: 72px; height: 72px; }
+    .photo .act { display: flex; flex-wrap: wrap; gap: 6px; }
+    .photo code { display: block; font: 500 .7rem var(--mono); color: var(--soft); margin-top: 4px; word-break: break-all; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+    .actions .grow { flex: 1; }
+
+    #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--dark); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: .86rem; transition: .2s; pointer-events: none; z-index: 20; max-width: 90vw; }
+    #toast.show { opacity: 1; transform: translateX(-50%); }
+    #toast.bad { background: var(--bad); }
+    .notice { background: rgba(47,92,246,.07); border: 1px solid rgba(47,92,246,.22); border-radius: 12px; padding: 12px 14px; font-size: .82rem; line-height: 1.45; }
+    .notice.orange { background: rgba(232,137,12,.08); border-color: rgba(232,137,12,.3); }
+    .notice b { font-weight: 750; }
+    ol.steps { margin: 0; padding-left: 18px; color: var(--muted); font-size: .8rem; line-height: 1.6; }
+    ol.steps b { color: var(--text); }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; height: auto; }
+      .stage { display: none; }
+      .side { min-height: calc(100vh - 60px); }
+      .seg { display: none; }
+      .bar .pill, .bar .status { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="left">
+      <h1>Consola</h1>
+      <span class="pill" id="brandPill">Aura Device</span>
+      <span class="status" id="status">Cargando…</span>
+    </div>
+    <div class="right">
+      <div class="seg" role="group" aria-label="Vista">
+        <button data-dev="pc" aria-pressed="true">Compu</button>
+        <button data-dev="cel" aria-pressed="false">Celular</button>
+      </div>
+      <a class="btn" href="./" target="_blank" rel="noopener">Ver web</a>
+      <button class="btn dark" id="publishBtn">Publicar</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="equipos" aria-selected="true">Equipos</button>
+        <button role="tab" data-tab="precios" aria-selected="false">Precios</button>
+        <button role="tab" data-tab="datos" aria-selected="false">Datos</button>
+        <button role="tab" data-tab="conexion" aria-selected="false">Conexión</button>
+      </nav>
+
+      <!-- EQUIPOS -->
+      <section class="panel" data-panel="equipos">
+        <div id="draftNotice" class="notice orange hidden" style="margin-bottom:12px">
+          Recuperé cambios <b>sin publicar</b> de la última vez.
+          <button class="btn sm" id="discardDraft" style="margin-left:6px">Descartarlos</button>
+        </div>
+        <div class="tools">
+          <input class="in" id="search" type="search" placeholder="Buscar modelo, color, GB…">
+          <button class="btn primary" id="addBtn">+ Agregar</button>
+        </div>
+        <p class="summary" id="summary"></p>
+        <div class="list" id="list"></div>
+      </section>
+
+      <!-- PRECIOS -->
+      <section class="panel hidden" data-panel="precios">
+        <div class="group">
+          <h2>Cotización del dólar</h2>
+          <p class="hint">Todos los precios en pesos se calculan con este valor.</p>
+          <label class="f">Pesos por dólar
+            <input class="in" type="number" min="0" step="1" data-config="cotizacion">
+          </label>
+          <div class="example" id="exCotizacion"></div>
+        </div>
+        <div class="group">
+          <h2>Recargos</h2>
+          <p class="hint">Sobre el precio en efectivo. Se muestran en la sección de formas de pago.</p>
+          <div class="row2">
+            <label class="f">Transferencia
+              <div class="suffix"><input class="in" type="number" min="0" step="0.5" data-config="recargoTransferencia"><span>%</span></div>
+            </label>
+            <label class="f">Tarjeta en un pago
+              <div class="suffix"><input class="in" type="number" min="0" step="0.5" data-config="recargoTarjeta"><span>%</span></div>
+            </label>
+          </div>
+        </div>
+        <div class="group">
+          <h2>Cuotas</h2>
+          <p class="hint">Cada equipo muestra cuánto queda cada cuota. Poné 1 para no mostrarlas.</p>
+          <div class="row2">
+            <label class="f">Cantidad
+              <input class="in" type="number" min="1" step="1" data-config="cuotas">
+            </label>
+            <label class="f">Interés total
+              <div class="suffix"><input class="in" type="number" min="0" step="0.5" data-config="interesCuotas"><span>%</span></div>
+            </label>
+          </div>
+          <div class="example" id="exCuotas"></div>
+        </div>
+      </section>
+
+      <!-- DATOS -->
+      <section class="panel hidden" data-panel="datos">
+        <div class="group">
+          <label class="f">Nombre de la tienda <input class="in" data-config="marca"></label>
+          <label class="f">WhatsApp (con código de país, solo números)
+            <input class="in" data-config="whatsapp" inputmode="numeric" placeholder="5491112345678">
+          </label>
+          <label class="f">Dirección <input class="in" data-config="direccion" placeholder="Uruguay 367, CABA"></label>
+          <label class="f">Horario <input class="in" data-config="horario"></label>
+          <label class="f">Instagram (sin @, vacío para ocultarlo) <input class="in" data-config="instagram" placeholder="auradevice"></label>
+        </div>
+      </section>
+
+      <!-- CONEXIÓN -->
+      <section class="panel hidden" data-panel="conexion">
+        <div class="group">
+          <h2>Publicar en GitHub</h2>
+          <p class="hint">"Publicar" guarda el catálogo y las fotos nuevas en tu repositorio, y Render actualiza la web en 2 o 3 minutos.</p>
+          <div class="row2">
+            <label class="f">Usuario <input class="in" data-gh="owner"></label>
+            <label class="f">Repositorio <input class="in" data-gh="repo"></label>
+          </div>
+          <div class="row2">
+            <label class="f">Rama <input class="in" data-gh="branch"></label>
+            <label class="f">Carpeta de la web <input class="in" data-gh="dir"></label>
+          </div>
+          <label class="f">Token de acceso
+            <input class="in" type="password" data-gh="token" autocomplete="off" placeholder="github_pat_…">
+          </label>
+          <p class="hint">Se guarda solo en este navegador. No lo compartas.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="testBtn">Probar conexión</button>
+            <button class="btn" id="reloadBtn">Traer lo publicado</button>
+            <button class="btn danger" id="forgetBtn">Olvidar token</button>
+          </div>
+          <p class="hint" id="ghState"></p>
+        </div>
+        <div class="group">
+          <h2>Cómo crear el token (una sola vez)</h2>
+          <ol class="steps">
+            <li>En GitHub: tu foto → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+            <li>En <b>Repository access</b> elegí <b>Only select repositories</b> y marcá solo tu repositorio de la web.</li>
+            <li>En <b>Permissions → Repository permissions → Contents</b> elegí <b>Read and write</b>.</li>
+            <li>Ponele vencimiento (por ejemplo, 1 año), generalo y pegalo arriba.</li>
+          </ol>
+        </div>
+        <div class="group">
+          <h2>Sin conexión</h2>
+          <p class="hint">También podés descargar el catálogo y subirlo a mano a la carpeta de la web en GitHub.</p>
+          <div><button class="btn" id="downloadBtn">Descargar catalogo.json</button></div>
+        </div>
+      </section>
+    </aside>
+
+    <main class="stage">
+      <div class="frame" id="frame">
+        <div class="chrome"><i></i><i></i><i></i><span id="frameUrl">vista previa</span></div>
+        <iframe id="preview" src="index.html?preview=1" title="Vista previa de la web"></iframe>
+      </div>
+    </main>
+  </div>
+
+  <datalist id="modelos"></datalist>
+  <datalist id="colores"></datalist>
+  <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" class="hidden">
+  <div id="toast" role="status"></div>
+
+  <script>
+  (() => {
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const num = (v, d = 0) => (v !== "" && v !== null && Number.isFinite(Number(v)) ? Number(v) : d);
+    const fmtARS = n => "$ " + Math.round(n).toLocaleString("es-AR");
+    const slug = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const isFile = location.protocol === "file:";
+
+    const MODELOS = ["iPhone 11", "iPhone 11 Pro", "iPhone 11 Pro Max", "iPhone 12", "iPhone 12 mini", "iPhone 12 Pro", "iPhone 12 Pro Max",
+      "iPhone 13", "iPhone 13 mini", "iPhone 13 Pro", "iPhone 13 Pro Max", "iPhone 14", "iPhone 14 Plus", "iPhone 14 Pro", "iPhone 14 Pro Max",
+      "iPhone 15", "iPhone 15 Plus", "iPhone 15 Pro", "iPhone 15 Pro Max", "iPhone 16", "iPhone 16 Plus", "iPhone 16 Pro", "iPhone 16 Pro Max", "iPhone 16e",
+      "iPhone 17", "iPhone 17 Pro", "iPhone 17 Pro Max", "iPhone Air", "iPhone SE (3ª gen)"];
+    const COLORES = ["Negro", "Blanco", "Azul", "Verde", "Rosa", "Morado", "Amarillo", "Rojo", "Medianoche", "Starlight", "Plata", "Oro", "Grafito",
+      "Azul Sierra", "Morado Profundo", "Negro Espacial", "Gris Espacial", "Titanio Natural", "Titanio Azul", "Titanio Blanco", "Titanio Negro",
+      "Titanio Desierto", "Ultramarino", "Verde Azulado"];
+    const DEFAULT_CONFIG = { marca: "Aura Device", whatsapp: "", cotizacion: 1680, direccion: "", horario: "", instagram: "",
+      recargoTransferencia: 0, recargoTarjeta: 0, cuotas: 12, interesCuotas: 0 };
+    const GH_DEFAULT = { owner: "tomaselcapo", repo: "Aura-device", branch: "main", dir: "public", token: "" };
+    const DRAFT_KEY = "aura-consola-borrador", GH_KEY = "aura-consola-github";
+
+    let config = { ...DEFAULT_CONFIG };
+    let productos = [];           // cada uno con _id interno
+    let sha = null;               // versión de catalogo.json en GitHub
+    let fotosNuevas = {};         // ruta -> { dataUrl, base64 }
+    let abierto = null;           // _id del equipo abierto
+    let dirty = false;
+    let nextId = 1;
+    let gh = { ...GH_DEFAULT, ...JSON.parse(localStorage.getItem(GH_KEY) || "{}") };
+
+    $("#modelos").innerHTML = MODELOS.map(m => `<option value="${esc(m)}">`).join("");
+    $("#colores").innerHTML = COLORES.map(c => `<option value="${esc(c)}">`).join("");
+
+    // ---------- Utilidades ----------
+    function toast(msg, bad = false, ms = 3200) {
+      const t = $("#toast"); t.textContent = msg; t.className = "show" + (bad ? " bad" : "");
+      clearTimeout(t._h); t._h = setTimeout(() => t.className = "", ms);
+    }
+    function setStatus(text, kind = "") { const s = $("#status"); s.textContent = text; s.className = "status " + kind; }
+    function conId(p) { return { ...p, _id: nextId++ }; }
+    function limpio(p) {
+      const o = {};
+      for (const k of ["modelo", "gb", "color", "bateria", "usd", "stock", "estado", "pago", "foto", "nuevo", "destacado", "oculto"]) {
+        let v = p[k];
+        if (k === "usd") { o.usd = v === "" || v === null || v === undefined ? null : num(v, null); continue; }
+        if (k === "gb" || k === "stock") { o[k] = num(v, k === "stock" ? 1 : 0); continue; }
+        if (typeof v === "string") v = v.trim();
+        if (v === "" || v === false || v === undefined || v === null) continue;
+        o[k] = v;
+      }
+      return o;
+    }
+    const catalogo = () => ({ config: { ...config }, productos: productos.map(limpio) });
+    const fotoDe = p => {
+      if (p.foto && fotosNuevas[p.foto]) return fotosNuevas[p.foto].dataUrl;
+      return p.foto || `fotos/${slug(p.modelo + " " + p.color)}.webp`;
+    };
+    const pagoValido = u => { if (!u) return true; try { const x = new URL(u); return x.protocol === "https:" && /(^|\.)(mpago\.la|mpago\.li|mercadopago\.com(\.[a-z]{2})?)$/.test(x.hostname); } catch { return false; } };
+    const utf8ToB64 = str => { const bytes = new TextEncoder().encode(str); let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
+    const b64ToUtf8 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0)));
+
+    // ---------- Vista previa ----------
+    const frame = $("#preview");
+    const target = isFile ? "*" : location.origin;
+    let pvTimer;
+    function enviarPreview() {
+      clearTimeout(pvTimer);
+      pvTimer = setTimeout(() => {
+        const data = catalogo();
+        data.productos = productos.map(p => ({ ...limpio(p), foto: p.foto && fotosNuevas[p.foto] ? fotosNuevas[p.foto].dataUrl : p.foto }));
+        frame.contentWindow && frame.contentWindow.postMessage({ type: "aura-preview", data }, target);
+      }, 120);
+    }
+    window.addEventListener("message", e => {
+      if (e.source !== frame.contentWindow) return;
+      if (!(e.origin === location.origin || (isFile && e.origin === "null"))) return;
+      if (e.data && e.data.type === "aura-ready") enviarPreview();
+    });
+    $$(".seg button").forEach(b => b.addEventListener("click", () => {
+      $$(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      $("#frame").classList.toggle("cel", b.dataset.dev === "cel");
+    }));
+
+    // ---------- Cambios y borrador ----------
+    function cambio({ lista = false } = {}) {
+      dirty = true;
+      setStatus("Cambios sin publicar", "dirty");
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), sha, data: catalogo(), fotosNuevas })); }
+      catch { // sin espacio para guardar las fotos en el borrador: guardo el resto
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), sha, data: catalogo(), fotosNuevas: {} })); } catch {}
+      }
+      if (lista) renderLista(); else actualizarResumen();
+      ejemplos();
+      enviarPreview();
+    }
+    window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+    // ---------- Pestañas ----------
+    $$(".tabs button").forEach(b => b.addEventListener("click", () => {
+      $$(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+      $$("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
+    }));
+
+    // ---------- Precios y datos ----------
+    function cargarConfigEnFormulario() {
+      $$("[data-config]").forEach(i => i.value = config[i.dataset.config] ?? "");
+      $("#brandPill").textContent = config.marca || "Mi tienda";
+      ejemplos();
+    }
+    $$("[data-config]").forEach(i => i.addEventListener("input", () => {
+      const k = i.dataset.config;
+      config[k] = i.type === "number" ? num(i.value, 0) : (k === "whatsapp" ? i.value.replace(/\D/g, "") : i.value);
+      if (k === "marca") $("#brandPill").textContent = config.marca || "Mi tienda";
+      cambio();
+    }));
+    function ejemplos() {
+      const cot = num(config.cotizacion);
+      $("#exCotizacion").textContent = `Ej.: US$ 100 → ${fmtARS(100 * cot)}`;
+      const base = 100 * cot, c = Math.max(1, num(config.cuotas, 1));
+      $("#exCuotas").textContent = c > 1 ? `Ej.: ${fmtARS(base)} → ${c} cuotas de ${fmtARS(base * (1 + num(config.interesCuotas) / 100) / c)}` : "No se muestran cuotas.";
+    }
+
+    // ---------- Lista de equipos ----------
+    function actualizarResumen() {
+      const vis = productos.filter(p => !p.oculto && num(p.stock, 1) > 0);
+      const unidades = vis.reduce((n, p) => n + num(p.stock, 1), 0);
+      const ocultos = productos.length - vis.length;
+      $("#summary").textContent = `${vis.length} publicaciones · ${unidades} unidades${ocultos ? ` · ${ocultos} ${ocultos === 1 ? "oculta" : "ocultas"}` : ""}`;
+    }
+    function cabecera(p) {
+      const usd = num(p.usd);
+      const badges = [];
+      if (p.oculto) badges.push(`<span class="badge">Oculto</span>`);
+      if (num(p.stock, 1) > 1) badges.push(`<span class="badge blue">${num(p.stock, 1)} u.</span>`);
+      if (p.pago) badges.push(`<span class="badge ${pagoValido(p.pago) ? "green" : "orange"}">${pagoValido(p.pago) ? "Link de pago" : "Link inválido"}</span>`);
+      if (p.nuevo) badges.push(`<span class="badge">Nuevo</span>`);
+      return `<div class="thumb"><img src="${esc(fotoDe(p))}" alt="" onerror="this.remove()"></div>
+        <div><b>${esc(p.modelo || "Equipo sin nombre")}</b><small>${num(p.gb)} GB · ${esc(p.color || "—")}${p.bateria ? " · " + esc(p.bateria) : ""}</small></div>
+        <div class="r"><b>${usd ? "US$ " + usd.toLocaleString("es-AR") : "Consultar"}</b><div class="badges">${badges.join("")}</div></div>`;
+    }
+    function formulario(p) {
+      const gbs = [64, 128, 256, 512, 1024];
+      const gbOpts = gbs.map(g => `<option value="${g}" ${num(p.gb) === g ? "selected" : ""}>${g >= 1024 ? "1 TB" : g + " GB"}</option>`).join("");
+      const foto = fotoDe(p);
+      return `<div class="pad"></div>
+        <div class="photo">
+          <div class="thumb"><img src="${esc(foto)}" alt="" onerror="this.remove()"></div>
+          <div>
+            <div class="act">
+              <button class="btn sm" data-act="subir">Subir foto</button>
+              ${p.foto ? `<button class="btn sm" data-act="autofoto">Usar foto automática</button>` : ""}
+            </div>
+            <code>${esc(p.foto && fotosNuevas[p.foto] ? p.foto + " (se sube al publicar)" : p.foto || `automática: fotos/${slug(p.modelo + " " + p.color)}.webp`)}</code>
+          </div>
+        </div>
+        <label class="f">Modelo <input class="in" data-f="modelo" list="modelos" value="${esc(p.modelo)}"></label>
+        <div class="row2">
+          <label class="f">Capacidad <select class="in" data-f="gb">${gbOpts}</select></label>
+          <label class="f">Color <input class="in" data-f="color" list="colores" value="${esc(p.color)}"></label>
+        </div>
+        <div class="row3">
+          <label class="f">Batería <input class="in" data-f="bateria" value="${esc(p.bateria)}" placeholder="89%"></label>
+          <label class="f">Precio US$ <input class="in" type="number" min="0" step="1" data-f="usd" value="${p.usd ?? ""}" placeholder="Consultar"></label>
+          <label class="f">Stock <input class="in" type="number" min="0" step="1" data-f="stock" value="${num(p.stock, 1)}"></label>
+        </div>
+        <label class="f">Etiqueta (opcional) <input class="in" data-f="estado" value="${esc(p.estado)}" placeholder="Ej.: Tester, Sin caja, Como nuevo"></label>
+        <label class="f">Link de pago de Mercado Pago (opcional)
+          <input class="in" type="url" data-f="pago" value="${esc(p.pago)}" placeholder="https://mpago.la/…">
+          <span class="warn ${pagoValido(p.pago) ? "hidden" : ""}" data-warn="pago">Tiene que ser un link de Mercado Pago (mpago.la o mercadopago.com).</span>
+        </label>
+        <div class="checks">
+          <label><input type="checkbox" data-f="destacado" ${p.destacado ? "checked" : ""}> Destacado</label>
+          <label><input type="checkbox" data-f="nuevo" ${p.nuevo ? "checked" : ""}> Recién ingresado</label>
+          <label><input type="checkbox" data-f="oculto" ${p.oculto ? "checked" : ""}> Ocultar de la web</label>
+        </div>
+        <div class="actions">
+          <button class="btn sm primary" data-act="vendido">Vendí uno</button>
+          <button class="btn sm" data-act="duplicar">Duplicar</button>
+          <span class="grow"></span>
+          <button class="btn sm danger" data-act="eliminar">Eliminar</button>
+        </div>`;
+    }
+    function renderLista() {
+      const q = $("#search").value.trim().toLowerCase();
+      const list = productos.filter(p => !q || `${p.modelo} ${p.color} ${p.gb}gb ${p.gb} gb ${p.estado || ""}`.toLowerCase().includes(q));
+      $("#list").innerHTML = list.length ? list.map(p => `
+        <div class="eq ${abierto === p._id ? "open" : ""} ${p.oculto || num(p.stock, 1) <= 0 ? "off" : ""}" data-id="${p._id}">
+          <div class="head">${cabecera(p)}</div>
+          ${abierto === p._id ? `<div class="body">${formulario(p)}</div>` : ""}
+        </div>`).join("") : `<p class="hint" style="text-align:center;padding:30px 0">No hay equipos${q ? " con esa búsqueda" : ""}.</p>`;
+      actualizarResumen();
+    }
+    const porId = id => productos.find(p => p._id === Number(id));
+
+    $("#search").addEventListener("input", renderLista);
+    $("#list").addEventListener("click", e => {
+      const eq = e.target.closest(".eq"); if (!eq) return;
+      const p = porId(eq.dataset.id);
+      if (e.target.closest(".head")) { abierto = abierto === p._id ? null : p._id; renderLista(); return; }
+      const act = e.target.closest("[data-act]")?.dataset.act; if (!act) return;
+      if (act === "vendido") {
+        const s = num(p.stock, 1) - 1;
+        if (s <= 0) {
+          if (!confirm(`Era la última unidad de ${p.modelo} ${p.color}. ¿Lo saco de la lista?${p.pago ? "\n\nAcordate de desactivar su link en Mercado Pago." : ""}`)) return;
+          productos = productos.filter(x => x !== p); abierto = null; toast("Equipo quitado. Publicá para actualizar la web.");
+        } else { p.stock = s; toast(`Quedan ${s} unidades.`); }
+        cambio({ lista: true });
+      }
+      if (act === "duplicar") {
+        const copia = conId({ ...limpio(p), pago: "" });
+        productos.splice(productos.indexOf(p) + 1, 0, copia); abierto = copia._id; cambio({ lista: true });
+        toast("Copia creada. Cambiale lo que haga falta.");
+      }
+      if (act === "eliminar") {
+        if (!confirm(`¿Eliminar ${p.modelo} ${p.gb} GB ${p.color}?`)) return;
+        productos = productos.filter(x => x !== p); abierto = null; cambio({ lista: true });
+      }
+      if (act === "autofoto") { delete p.foto; cambio({ lista: true }); }
+      if (act === "subir") { subirPara = p; $("#fileInput").value = ""; $("#fileInput").click(); }
+    });
+    $("#list").addEventListener("input", e => {
+      const f = e.target.dataset.f; if (!f) return;
+      const eq = e.target.closest(".eq"); const p = porId(eq.dataset.id);
+      if (e.target.type === "checkbox") p[f] = e.target.checked;
+      else if (f === "usd") p.usd = e.target.value === "" ? null : num(e.target.value, null);
+      else if (f === "gb" || f === "stock") p[f] = num(e.target.value, 0);
+      else p[f] = e.target.value;
+      if (f === "pago") eq.querySelector('[data-warn="pago"]').classList.toggle("hidden", pagoValido(p.pago));
+      eq.querySelector(".head").innerHTML = cabecera(p);
+      eq.classList.toggle("off", !!p.oculto || num(p.stock, 1) <= 0);
+      cambio();
+    });
+    $("#addBtn").addEventListener("click", () => {
+      const p = conId({ modelo: "iPhone 15", gb: 128, color: "Negro", bateria: "", usd: null, stock: 1, nuevo: true });
+      productos.unshift(p); abierto = p._id; $("#search").value = ""; cambio({ lista: true });
+      $(".panel[data-panel=equipos]").scrollTop = 0;
+      setTimeout(() => $(`.eq[data-id="${p._id}"] [data-f=modelo]`)?.focus(), 30);
+    });
+
+    // ---------- Fotos ----------
+    let subirPara = null;
+    $("#fileInput").addEventListener("change", async () => {
+      const file = $("#fileInput").files[0]; if (!file || !subirPara) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return toast("Usá una foto JPG, PNG o WebP.", true);
+      try {
+        const dataUrl = await achicar(file);
+        const base64 = dataUrl.split(",")[1];
+        const ruta = `fotos/${slug(subirPara.modelo + " " + subirPara.color) || "equipo"}-${Date.now().toString(36)}.jpg`;
+        fotosNuevas[ruta] = { dataUrl, base64 };
+        subirPara.foto = ruta; cambio({ lista: true });
+        toast("Foto lista. Se sube cuando publiques.");
+      } catch { toast("No pude leer esa foto.", true); }
+    });
+    // Achica la foto a 1000 px y la pasa a JPG para que la web cargue rápido
+    function achicar(file) {
+      return new Promise((ok, fail) => {
+        const img = new Image(); const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const max = 1000, k = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.85));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); fail(); };
+        img.src = url;
+      });
+    }
+
+    // ---------- GitHub ----------
+    function cargarGhEnFormulario() { $$("[data-gh]").forEach(i => i.value = gh[i.dataset.gh] || ""); estadoGh(); }
+    $$("[data-gh]").forEach(i => i.addEventListener("input", () => {
+      gh[i.dataset.gh] = i.value.trim(); localStorage.setItem(GH_KEY, JSON.stringify(gh)); estadoGh();
+    }));
+    function estadoGh(msg) {
+      $("#ghState").textContent = msg || (gh.token ? "Token guardado en este navegador." : "Sin token: \"Publicar\" no va a funcionar hasta que lo cargues.");
+    }
+    $("#forgetBtn").addEventListener("click", () => { gh.token = ""; localStorage.setItem(GH_KEY, JSON.stringify(gh)); cargarGhEnFormulario(); toast("Token borrado de este navegador."); });
+    const ghPath = f => `${gh.dir ? gh.dir.replace(/^\/|\/$/g, "") + "/" : ""}${f}`;
+    const ghUrl = f => `https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents/${ghPath(f).split("/").map(encodeURIComponent).join("/")}`;
+    async function ghFetch(url, opts = {}) {
+      const r = await fetch(url, { ...opts, headers: { "Accept": "application/vnd.github+json", "Authorization": `Bearer ${gh.token}`, "X-GitHub-Api-Version": "2022-11-28", ...(opts.headers || {}) } });
+      if (!r.ok) {
+        const err = new Error(r.status === 401 ? "El token no es válido o venció." : r.status === 403 ? "El token no tiene permiso de escritura en ese repositorio." : r.status === 404 ? "No encontré el repositorio o el archivo. Revisá usuario, repositorio, rama y carpeta." : r.status === 409 ? "Hubo un cambio al mismo tiempo. Tocá \"Traer lo publicado\" y volvé a intentar." : `GitHub respondió ${r.status}.`);
+        err.status = r.status; throw err;
+      }
+      return r.json();
+    }
+    async function leerDeGitHub() {
+      const j = await ghFetch(ghUrl("catalogo.json") + `?ref=${encodeURIComponent(gh.branch)}`);
+      return { sha: j.sha, data: JSON.parse(b64ToUtf8(j.content)) };
+    }
+    $("#testBtn").addEventListener("click", async () => {
+      if (!gh.token) return estadoGh("Primero pegá el token.");
+      estadoGh("Probando…");
+      try {
+        const repo = await ghFetch(`https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}`);
+        const puede = repo.permissions && (repo.permissions.push || repo.permissions.admin);
+        estadoGh(puede ? `Conectado a ${repo.full_name}. Todo listo para publicar.` : `Veo ${repo.full_name}, pero el token no tiene permiso para escribir.`);
+      } catch (e) { estadoGh(e.message); }
+    });
+    $("#reloadBtn").addEventListener("click", async () => {
+      if (dirty && !confirm("Vas a perder los cambios sin publicar. ¿Seguro?")) return;
+      try { await cargarDesde("github"); toast("Traje lo último publicado."); } catch (e) { toast(e.message, true, 5000); }
+    });
+
+    $("#publishBtn").addEventListener("click", publicar);
+    async function publicar() {
+      if (!gh.token) { $$(".tabs button").find(b => b.dataset.tab === "conexion").click(); return toast("Cargá tu token de GitHub para poder publicar.", true, 4500); }
+      const malos = productos.filter(p => p.pago && !pagoValido(p.pago));
+      if (malos.length && !confirm(`${malos.length} equipo(s) tienen un link de pago inválido y no van a mostrar "Comprar". ¿Publicar igual?`)) return;
+      const btn = $("#publishBtn"); btn.disabled = true; btn.textContent = "Publicando…";
+      try {
+        // 1) Fotos nuevas
+        const rutas = Object.keys(fotosNuevas).filter(r => productos.some(p => p.foto === r));
+        for (const [i, ruta] of rutas.entries()) {
+          setStatus(`Subiendo fotos (${i + 1}/${rutas.length})…`);
+          await ghFetch(ghUrl(ruta), { method: "PUT", body: JSON.stringify({ message: `Foto nueva: ${ruta}`, content: fotosNuevas[ruta].base64, branch: gh.branch }) });
+        }
+        // 2) Catálogo (con la versión actual para no pisar cambios de otro lado)
+        setStatus("Guardando catálogo…");
+        let actual = sha;
+        if (!actual) { try { actual = (await leerDeGitHub()).sha; } catch (e) { if (e.status !== 404) throw e; } }
+        const body = { message: "Actualizar catálogo desde la consola", content: utf8ToB64(JSON.stringify(catalogo(), null, 2) + "\n"), branch: gh.branch };
+        if (actual) body.sha = actual;
+        const res = await ghFetch(ghUrl("catalogo.json"), { method: "PUT", body: JSON.stringify(body) });
+        sha = res.content.sha;
+        // Las fotos ya subidas quedan con su ruta; el preview las sigue mostrando desde memoria hasta recargar
+        dirty = false; localStorage.removeItem(DRAFT_KEY); $("#draftNotice").classList.add("hidden");
+        setStatus("Publicado · la web se actualiza en 2–3 min", "ok");
+        toast("¡Publicado! Render actualiza la web en 2 o 3 minutos.", false, 5000);
+      } catch (e) {
+        setStatus("No se pudo publicar", "dirty"); toast(e.message, true, 6000);
+      } finally { btn.disabled = false; btn.textContent = "Publicar"; }
+    }
+
+    $("#downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(catalogo(), null, 2) + "\n"], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "catalogo.json"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      if (Object.keys(fotosNuevas).length) toast("Ojo: las fotos nuevas solo se suben con \"Publicar\".", false, 5000);
+    });
+
+    // ---------- Carga inicial ----------
+    function usar(data, nuevoSha = null) {
+      config = { ...DEFAULT_CONFIG, ...(data.config || {}) };
+      productos = (data.productos || []).map(conId);
+      sha = nuevoSha; abierto = null;
+      cargarConfigEnFormulario(); renderLista(); enviarPreview();
+    }
+    async function cargarDesde(origen) {
+      if (origen === "github") {
+        const r = await leerDeGitHub(); fotosNuevas = {}; usar(r.data, r.sha);
+        dirty = false; localStorage.removeItem(DRAFT_KEY); $("#draftNotice").classList.add("hidden");
+        setStatus("Al día con lo publicado", "ok"); return;
+      }
+      const r = await fetch("catalogo.json?v=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw new Error("No encontré catalogo.json");
+      usar(await r.json()); dirty = false; setStatus("Al día con lo publicado", "ok");
+    }
+    async function iniciar() {
+      cargarGhEnFormulario();
+      const borrador = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+      if (borrador && borrador.data) {
+        fotosNuevas = borrador.fotosNuevas || {};
+        usar(borrador.data, borrador.sha || null);
+        dirty = true; setStatus("Cambios sin publicar", "dirty"); $("#draftNotice").classList.remove("hidden");
+        return;
+      }
+      try {
+        if (gh.token) await cargarDesde("github"); else await cargarDesde("local");
+      } catch (e) {
+        try { await cargarDesde("local"); } catch { setStatus("Sin catálogo", "dirty"); toast("No pude cargar el catálogo. Revisá la pestaña Conexión.", true, 6000); usar({ productos: [] }); }
+      }
+    }
+    $("#discardDraft").addEventListener("click", async () => {
+      if (!confirm("¿Descartar los cambios sin publicar?")) return;
+      localStorage.removeItem(DRAFT_KEY); fotosNuevas = {}; dirty = false; $("#draftNotice").classList.add("hidden");
+      try { await cargarDesde(gh.token ? "github" : "local"); } catch { await cargarDesde("local").catch(() => {}); }
+    });
+    $("#frameUrl").textContent = (isFile ? "vista previa" : location.host) + " · vista previa";
+    iniciar();
+  })();
+  </script>
+</body>
+</html>
