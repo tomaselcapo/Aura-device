@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aura Device · iPhones seminuevos</title>
+  <meta name="description" content="iPhones seminuevos con batería informada. Pagá con tarjeta, transferencia, efectivo, cripto o dólares, y en hasta 12 cuotas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fbfaf8;
+      --panel: #eef1f7;
+      --card: #ffffff;
+      --text: #14161f;
+      --muted: #5a6175;
+      --border: #dde1ea;
+      --primary: #2f5cf6;
+      --primary-hover: #1f47d4;
+      --wa: #1fa855;
+      --ink: #12141c;
+      --r: 20px;
+      --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: var(--font); color: var(--text); line-height: 1.5;
+      background:
+        radial-gradient(1000px 520px at 0% 0%, rgba(255, 214, 190, .35), transparent 60%),
+        radial-gradient(900px 520px at 100% 0%, rgba(205, 216, 255, .5), transparent 60%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    .eyebrow { font: 600 .72rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+    h1, h2, h3 { margin: 0; letter-spacing: -.045em; }
+    h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 800; line-height: .98; }
+    h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 750; line-height: 1.05; }
+    h3 { font-size: 1.05rem; font-weight: 700; letter-spacing: -.02em; }
+    .muted { color: var(--muted); }
+
+    /* Botones */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px;
+      border-radius: 999px; border: 1px solid transparent; font: 750 .95rem var(--font); text-decoration: none; cursor: pointer;
+      transition: background .15s, border-color .15s, transform .1s; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost { background: rgba(255,255,255,.85); border-color: var(--border); }
+    .btn-ghost:hover { background: #fff; border-color: #b9c0cf; }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .btn-wa:hover { background: #178c46; }
+    .btn svg { width: 18px; height: 18px; }
+
+    /* Encabezado */
+    .top { position: sticky; top: 0; z-index: 20; backdrop-filter: saturate(1.4) blur(14px); background: rgba(251,250,248,.78); border-bottom: 1px solid rgba(221,225,234,.7); }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: -.04em; text-decoration: none; }
+    .logo-mark { width: 30px; height: 30px; border-radius: 10px; background: linear-gradient(135deg, #2f5cf6, #8aa3ff); display: grid; place-items: center; color: #fff; font-size: .9rem; }
+    .nav { display: flex; gap: 28px; font-weight: 650; font-size: .92rem; }
+    .nav a { text-decoration: none; color: var(--muted); }
+    .nav a:hover { color: var(--text); }
+
+    /* Portada */
+    .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding: 72px 0 56px; }
+    .hero p.lead { font-size: 1.12rem; color: var(--muted); max-width: 30em; margin: 20px 0 30px; }
+    .hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+    .trust { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 30px; font-size: .86rem; color: var(--muted); font-weight: 600; }
+    .trust span::before { content: "✓"; color: var(--wa); font-weight: 800; margin-right: 6px; }
+    .hero-art { position: relative; border-radius: 32px; background: radial-gradient(420px 260px at 70% 10%, rgba(205,216,255,.9), transparent 70%), var(--panel);
+      border: 1px solid var(--border); aspect-ratio: 1.1; display: flex; align-items: flex-end; justify-content: center; gap: 4%; padding: 0 6% 8%;
+      box-shadow: 0 40px 90px -60px rgba(50,64,107,.55); overflow: hidden; }
+    .hero-art .shot { flex: 0 0 auto; height: auto; object-fit: contain; mix-blend-mode: multiply; }
+    .hero-art .p1 { width: 26%; transform: translateY(-4%) rotate(-5deg); }
+    .hero-art .p2 { width: 32%; }
+    .hero-art .p3 { width: 26%; transform: translateY(-4%) rotate(5deg); }
+    .hero-badge { position: absolute; top: 22px; left: 22px; background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 16px; font-size: .8rem; }
+    .hero-badge b { display: block; font: 600 1.25rem var(--mono); letter-spacing: -.02em; }
+
+    /* Dibujo de teléfono */
+    .phone { aspect-ratio: .49; border-radius: 18% / 9%; position: relative; box-shadow: inset 0 0 0 3px rgba(255,255,255,.25), 0 22px 30px -18px rgba(0,0,0,.45); }
+    .phone::before { content: ""; position: absolute; top: 4.5%; left: 7%; width: 38%; aspect-ratio: 1; border-radius: 24%; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); }
+    .phone::after { content: ""; position: absolute; top: 9%; left: 13%; width: 11%; aspect-ratio: 1; border-radius: 50%; background: #1b1d24; box-shadow: 0 calc(100% + 40%) 0 0 #1b1d24; box-shadow: 140% 0 0 #1b1d24, 0 140% 0 #1b1d24; }
+
+    /* Beneficios */
+    .perks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 8px 0 24px; }
+    .perk { background: rgba(255,255,255,.75); border: 1px solid var(--border); border-radius: var(--r); padding: 22px; }
+    .perk .ico { width: 40px; height: 40px; border-radius: 12px; background: rgba(47,92,246,.1); color: var(--primary); display: grid; place-items: center; margin-bottom: 14px; font-size: 1.1rem; }
+    .perk p { margin: 6px 0 0; font-size: .9rem; color: var(--muted); }
+
+    /* Secciones */
+    section.block { padding: 64px 0; }
+    .head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 26px; flex-wrap: wrap; }
+    .head p { margin: 8px 0 0; }
+
+    /* Filtros */
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .filters input, .filters select { height: 46px; border-radius: 999px; border: 1px solid var(--border); background: #fff; padding: 0 18px; font: 500 .95rem var(--font); color: var(--text); }
+    .filters input { flex: 1 1 260px; }
+    .filters input:focus, .filters select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(47,92,246,.15); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { height: 46px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font: 650 .88rem var(--font); cursor: pointer; color: var(--muted); }
+    .chip[aria-pressed="true"] { background: var(--text); color: #fff; border-color: var(--text); }
+
+    /* Tarjetas de producto */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+    .item { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
+    .item:hover { transform: translateY(-3px); box-shadow: 0 24px 40px -30px rgba(20,22,31,.45); }
+    .item .pic { background: var(--panel); aspect-ratio: 1; display: grid; place-items: center; position: relative; }
+    .item .pic img { width: 100%; height: 100%; object-fit: contain; padding: 12%; mix-blend-mode: multiply; }
+    .item .pic .phone { width: 34%; }
+    .tag { position: absolute; top: 12px; left: 12px; font: 600 .66rem var(--mono); letter-spacing: .06em; text-transform: uppercase; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; }
+    .tag.stock { left: auto; right: 12px; color: var(--primary); border-color: rgba(47,92,246,.25); background: rgba(255,255,255,.95); }
+    .item .body { padding: 16px 18px 18px; display: grid; gap: 4px; flex: 1; }
+    .specs { font-size: .85rem; color: var(--muted); }
+    .bat { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 650; color: var(--text); margin-top: 4px; }
+    .bat i { width: 22px; height: 11px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; display: inline-block; }
+    .bat i::after { content: ""; position: absolute; inset: 1.5px; width: var(--lvl); background: var(--wa); border-radius: 1px; }
+    .price { margin-top: 10px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .price b { font: 600 1.35rem var(--mono); letter-spacing: -.03em; }
+    .price span { font-size: .85rem; color: var(--muted); }
+    .cuota { font-size: .78rem; color: var(--muted); }
+    .item .btn { margin-top: 14px; height: 42px; font-size: .88rem; width: 100%; }
+    .empty { text-align: center; padding: 48px; color: var(--muted); grid-column: 1 / -1; }
+
+    /* Pagos */
+    .pay { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .pay-card { border-radius: 28px; padding: 36px; }
+    .pay-card.dark { background: linear-gradient(160deg, #1d2030, var(--ink)); color: #f2f3f7; }
+    .pay-card.light { background: var(--panel); border: 1px solid var(--border); }
+    .pay-card .big { font: 600 clamp(2.2rem, 5vw, 3.2rem) var(--mono); letter-spacing: -.04em; margin: 14px 0 6px; }
+    .methods { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .methods span { background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; font-weight: 650; font-size: .88rem; }
+
+    /* Contacto */
+    .contact { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+    .contact .box { background: rgba(255,255,255,.8); border: 1px solid var(--border); border-radius: 28px; padding: 36px; }
+    .contact dl { margin: 22px 0 26px; display: grid; gap: 16px; }
+    .contact dt { font: 600 .7rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .contact dd { margin: 4px 0 0; font-weight: 650; font-size: 1.05rem; }
+    .map { border-radius: 28px; overflow: hidden; border: 1px solid var(--border); min-height: 320px; background: var(--panel); }
+    .map iframe { width: 100%; height: 100%; min-height: 320px; border: 0; }
+
+    footer { padding: 36px 0 110px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--border); margin-top: 32px; }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    /* WhatsApp flotante */
+    .wa-float { position: fixed; right: 20px; bottom: 20px; z-index: 30; box-shadow: 0 14px 30px -12px rgba(31,168,85,.7); }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 40px; gap: 36px; }
+      .perks { grid-template-columns: 1fr 1fr; }
+      .pay, .contact { grid-template-columns: 1fr; }
+      .nav { display: none; }
+    }
+    @media (max-width: 520px) {
+      .perks { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .item .body { padding: 12px; }
+      .price b { font-size: 1.1rem; }
+      .tag.stock { display: none; }
+      .pay-card, .contact .box { padding: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="#"><span class="logo-mark">A</span><span data-marca>Aura Device</span></a>
+      <nav class="nav">
+        <a href="#equipos">Equipos</a>
+        <a href="#pagos">Formas de pago</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <a class="btn btn-ghost" href="#equipos" style="height:40px;padding:0 18px;font-size:.88rem">Ver equipos</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- PORTADA -->
+    <section class="wrap hero">
+      <div>
+        <span class="eyebrow">iPhones seminuevos</span>
+        <h1 style="margin-top:14px">Tu próximo iPhone, a un precio que cierra.</h1>
+        <p class="lead">Equipos revisados, con la salud de batería informada en cada uno. Pagá como quieras y en hasta <span data-cuotas>12</span> cuotas.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#equipos">Ver equipos</a>
+          <a class="btn btn-ghost" data-wa href="#">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>
+            Escribinos
+          </a>
+        </div>
+        <div class="trust">
+          <span>Batería informada</span>
+          <span>Precio en pesos al día</span>
+          <span>Atención por WhatsApp</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-badge">Desde<b data-desde>US$ 365</b></div>
+        <img class="shot p1" src="fotos/iphone-16-ultramarino.webp" alt="">
+        <img class="shot p2" src="fotos/iphone-15-pro-titanio-azul.webp" alt="">
+        <img class="shot p3" src="fotos/iphone-15-pro-titanio-natural.webp" alt="">
+      </div>
+    </section>
+
+    <!-- BENEFICIOS -->
+    <section class="wrap perks">
+      <div class="perk"><div class="ico">💳</div><h3>Hasta <span data-cuotas>12</span> cuotas</h3><p>Con tarjeta de crédito. Consultá el valor de cada cuota por WhatsApp.</p></div>
+      <div class="perk"><div class="ico">🔋</div><h3>Batería a la vista</h3><p>Cada equipo muestra su salud de batería real, sin sorpresas.</p></div>
+      <div class="perk"><div class="ico">💱</div><h3>Precio en pesos al día</h3><p>Precio en dólares y en pesos con la cotización de hoy.</p></div>
+      <div class="perk"><div class="ico">💬</div><h3>Te respondemos rápido</h3><p>Consultá por cualquier equipo y coordinamos la compra.</p></div>
+    </section>
+
+    <!-- CATÁLOGO -->
+    <section class="block" id="equipos">
+      <div class="wrap">
+        <div class="head">
+          <div>
+            <span class="eyebrow">Catálogo</span>
+            <h2 style="margin-top:10px">Equipos disponibles</h2>
+            <p class="muted" id="count"></p>
+          </div>
+        </div>
+        <div class="filters">
+          <input id="q" type="search" placeholder="Buscar modelo o color…" aria-label="Buscar">
+          <div class="chips" id="gbChips" role="group" aria-label="Capacidad"></div>
+          <select id="sort" aria-label="Ordenar">
+            <option value="rec">Recomendado</option>
+            <option value="asc">Precio: menor a mayor</option>
+            <option value="desc">Precio: mayor a menor</option>
+            <option value="bat">Mejor batería</option>
+          </select>
+        </div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+
+    <!-- PAGOS -->
+    <section class="block" id="pagos" style="padding-top:24px">
+      <div class="wrap pay">
+        <div class="pay-card dark">
+          <span class="eyebrow" style="color:#9fb2ff">Financiación</span>
+          <div class="big">Hasta <span data-cuotas>12</span> cuotas</div>
+          <p style="color:#c6cad6;margin:0">Con tarjeta de crédito. Te pasamos el valor exacto de cada cuota por WhatsApp.</p>
+        </div>
+        <div class="pay-card light">
+          <span class="eyebrow">Formas de pago</span>
+          <h2 style="margin-top:12px">Pagá como quieras</h2>
+          <div class="methods">
+            <span>Tarjeta</span><span>Transferencia</span><span>Efectivo</span><span>Dólares</span><span>Cripto / USDT</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section class="block" id="contacto" style="padding-top:24px">
+      <div class="wrap contact">
+        <div class="box">
+          <span class="eyebrow">Visitanos</span>
+          <h2 style="margin-top:12px">Vení a probarlo</h2>
+          <dl>
+            <div><dt>Dirección</dt><dd data-direccion>Uruguay 367</dd></div>
+            <div><dt>Horario</dt><dd data-horario>Lunes a viernes de 10 a 20 h</dd></div>
+            <div id="igRow" hidden><dt>Instagram</dt><dd><a id="igLink" href="#" target="_blank" rel="noopener"></a></dd></div>
+          </dl>
+          <div class="ctas" style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="btn btn-wa" data-wa href="#">Escribinos por WhatsApp</a>
+            <a class="btn btn-ghost" id="mapsLink" href="#" target="_blank" rel="noopener">Cómo llegar</a>
+          </div>
+        </div>
+        <div class="map"><iframe id="mapFrame" title="Mapa" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© <span id="year"></span> <span data-marca>Aura Device</span></span>
+      <span>Precios sujetos a cambio según cotización del día.</span>
+    </div>
+  </footer>
+
+  <a class="btn btn-wa wa-float" data-wa href="#" aria-label="WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>
+    WhatsApp
+  </a>
+
+  <script>
+/* =========================================================
+   CATÁLOGO DE AURA DEVICE — editá este archivo para actualizar la web
+   ---------------------------------------------------------
+   - modelo:    nombre del equipo
+   - gb:        capacidad
+   - color:     color (también define el color del dibujo si no hay foto)
+   - bateria:   salud de batería, por ejemplo "89%" o "79% a 86%"
+   - usd:       precio en dólares (el precio en pesos se calcula solo)
+   - stock:     cuántos hay (si es más de 1 muestra "X disponibles")
+   - foto:      opcional. Si no la ponés, se busca sola en la carpeta "fotos"
+                con el nombre del modelo y color, ej: fotos/iphone-14-pro-oro.webp
+   - estado:    opcional, ej: "Tester" (aparece como etiqueta)
+   - nuevo:     true para marcarlo como "Recién ingresado"
+   - destacado: true para que aparezca primero
+   - usd: null  muestra "Consultar precio"
+   ========================================================= */
+
+const CONFIG = {
+  marca: "Aura Device",
+  whatsapp: "5491156122720",          // solo números, con código de país
+  cotizacion: 1680,                   // pesos por dólar: cambialo cuando cambie
+  direccion: "Uruguay 367",           // agregá ciudad o barrio
+  horario: "Lunes a viernes de 10 a 20 h",
+  instagram: "",                      // ej: "auradevice" (dejá vacío para ocultarlo)
+  cuotas: 12,
+};
+
+const PRODUCTOS = [
+  { modelo: "iPhone 16",         gb: 128, color: "Ultramarino",     bateria: "89%",       usd: 600,  stock: 1, destacado: true },
+  { modelo: "iPhone 15 Pro",     gb: 256, color: "Titanio Azul",    bateria: "79% a 86%", usd: 580,  stock: 2, destacado: true },
+  { modelo: "iPhone 15 Pro",     gb: 256, color: "Titanio Azul",    bateria: "82%",       usd: 585,  stock: 1 },
+  { modelo: "iPhone 15 Pro",     gb: 256, color: "Titanio Azul",    bateria: "86%",       usd: 610,  stock: 1 },
+  { modelo: "iPhone 15 Pro",     gb: 256, color: "Titanio Natural", bateria: "78%",       usd: 580,  stock: 1, destacado: true },
+  { modelo: "iPhone 15 Pro",     gb: 128, color: "Titanio Blanco",  bateria: "100%",      usd: 580,  stock: 1, destacado: true },
+  { modelo: "iPhone 15",         gb: 128, color: "Negro",           bateria: "75% a 85%", usd: 480,  stock: 6, destacado: true },
+  { modelo: "iPhone 15",         gb: 128, color: "Verde",           bateria: "82%",       usd: 490,  stock: 1 },
+  { modelo: "iPhone 14 Pro Max", gb: 256, color: "Negro Espacial",  bateria: "84%",       usd: 620,  stock: 1, nuevo: true },
+  { modelo: "iPhone 14 Pro Max", gb: 128, color: "Negro Espacial",  bateria: "82%",       usd: 600,  stock: 1 },
+  { modelo: "iPhone 14 Pro",     gb: 256, color: "Morado Profundo", bateria: "71% a 79%", usd: 500,  stock: 6, nuevo: true },
+  { modelo: "iPhone 14 Pro",     gb: 256, color: "Negro Espacial",  bateria: "72% a 77%", usd: 500,  stock: 5 },
+  { modelo: "iPhone 14 Pro",     gb: 256, color: "Oro",             bateria: "73% a 76%", usd: 500,  stock: 2 },
+  { modelo: "iPhone 14 Pro",     gb: 128, color: "Morado Profundo", bateria: "80% a 85%", usd: 470,  stock: 2, nuevo: true },
+  { modelo: "iPhone 14 Pro",     gb: 128, color: "Negro Espacial",  bateria: "82% a 84%", usd: 470,  stock: 3, nuevo: true },
+  { modelo: "iPhone 14 Pro",     gb: 128, color: "Negro Espacial",  bateria: "78%",       usd: null, stock: 1 },
+  { modelo: "iPhone 14 Pro",     gb: 128, color: "Oro",             bateria: "75% a 77%", usd: 470,  stock: 2 },
+  { modelo: "iPhone 14 Pro",     gb: 128, color: "Plata",           bateria: "83%",       usd: 470,  stock: 1 },
+  { modelo: "iPhone 14 Plus",    gb: 128, color: "Medianoche",      bateria: "85%",       usd: 400,  stock: 1 },
+  { modelo: "iPhone 14",         gb: 128, color: "Morado",          bateria: "100%",      usd: 375,  stock: 1 },
+  { modelo: "iPhone 14",         gb: 128, color: "Amarillo",        bateria: "83%",       usd: 375,  stock: 1 },
+  { modelo: "iPhone 14",         gb: 128, color: "Medianoche",      bateria: "86%",       usd: 365,  stock: 1 },
+  { modelo: "iPhone 13 Pro Max", gb: 128, color: "Azul Sierra",     bateria: "85%",       usd: null, stock: 1 },
+  { modelo: "iPhone 13 Pro",     gb: 128, color: "Azul Sierra",     bateria: "78%",       usd: null, stock: 1 },
+  { modelo: "iPhone 13",         gb: 128, color: "Medianoche",      bateria: "100%",      usd: 330,  stock: 1 },
+  { modelo: "iPhone 13",         gb: 128, color: "Medianoche",      bateria: "77% a 78%", usd: null, stock: 2 },
+  { modelo: "iPhone 13",         gb: 128, color: "Starlight",       bateria: "74%",       usd: null, stock: 1 },
+  { modelo: "iPhone 12 Pro",     gb: 128, color: "Grafito",         bateria: "80%",       usd: null, stock: 1, estado: "Tester" },
+  { modelo: "iPhone 12 Pro",     gb: 128, color: "Grafito",         bateria: "70%",       usd: null, stock: 1 },
+  { modelo: "iPhone 12",         gb: 128, color: "Azul",            bateria: "86%",       usd: null, stock: 1 },
+  { modelo: "iPhone 11 Pro Max", gb: 64,  color: "Gris Espacial",   bateria: "75%",       usd: null, stock: 1 },
+  { modelo: "iPhone 11",         gb: 128, color: "Negro",           bateria: "74%",       usd: null, stock: 1 },
+  { modelo: "iPhone 11",         gb: 64,  color: "Negro",           bateria: "80%",       usd: null, stock: 1 },
+  { modelo: "iPhone 11",         gb: 64,  color: "Mix",             bateria: "80%",       usd: null, stock: 1 },
+];
+</script>
+  <script>
+    // Colores aproximados para el dibujo cuando no hay foto
+    const COLORES = {
+      "ultramarino": ["#7d8cf0", "#4c5bd6"], "titanio azul": ["#5b6680", "#353c4f"], "titanio natural": ["#d8d2c6", "#a9a194"],
+      "titanio blanco": ["#f1f0ec", "#cfccc4"], "titanio negro": ["#4a4b50", "#26272b"], "negro": ["#4a4c55", "#22242b"],
+      "negro espacial": ["#4a4c55", "#22242b"], "medianoche": ["#3a4150", "#1d222c"], "verde": ["#c9d8c5", "#94ab8e"],
+      "morado profundo": ["#6f6280", "#463b55"], "morado": ["#d8cbe6", "#a995c3"], "oro": ["#f1e3c4", "#cdb98d"],
+      "amarillo": ["#f7e9a6", "#dcc66a"], "azul": ["#bcd0e6", "#86a2c4"], "rosa": ["#f3d3d6", "#d9a5ac"], "blanco": ["#f4f4f2", "#d6d6d2"],
+      "plata": ["#f0f0ee", "#cfd0cd"], "azul sierra": ["#a9bfd6", "#7690ad"], "grafito": ["#5a5b5f", "#333438"],
+      "starlight": ["#f3eee4", "#d6cfbf"], "gris espacial": ["#6a6c72", "#3d3f45"],
+    };
+    // Nombre de archivo automático: "iPhone 14 Pro" + "Oro" -> fotos/iphone-14-pro-oro.webp
+    const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const fotoDe = p => p.foto || `fotos/${slug(p.modelo + " " + p.color)}.webp`;
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+    const fmtUSD = n => "US$ " + n.toLocaleString("es-AR");
+    const fmtARS = n => "$ " + Math.round(n).toLocaleString("es-AR");
+    const waLink = msg => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
+    const batMax = b => Math.max(...String(b).match(/\d+/g).map(Number));
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    // Datos generales
+    $$("[data-marca]").forEach(el => el.textContent = CONFIG.marca);
+    $$("[data-cuotas]").forEach(el => el.textContent = CONFIG.cuotas);
+    $$("[data-direccion]").forEach(el => el.textContent = CONFIG.direccion);
+    $$("[data-horario]").forEach(el => el.textContent = CONFIG.horario);
+    $$("[data-wa]").forEach(el => { el.href = waLink(`¡Hola ${CONFIG.marca}! Quería hacer una consulta.`); el.target = "_blank"; el.rel = "noopener"; });
+    $("[data-desde]").textContent = fmtUSD(Math.min(...PRODUCTOS.filter(p => p.usd).map(p => p.usd)));
+    $("#year").textContent = new Date().getFullYear();
+    const mapQ = encodeURIComponent(CONFIG.direccion);
+    $("#mapsLink").href = `https://www.google.com/maps/search/?api=1&query=${mapQ}`;
+    $("#mapFrame").src = `https://www.google.com/maps?q=${mapQ}&output=embed`;
+    if (CONFIG.instagram) { $("#igRow").hidden = false; $("#igLink").href = `https://instagram.com/${CONFIG.instagram}`; $("#igLink").textContent = "@" + CONFIG.instagram; }
+
+    // Catálogo
+    let gb = "todas";
+    const capacidades = [...new Set(PRODUCTOS.map(p => p.gb))].sort((a, b) => a - b);
+    $("#gbChips").innerHTML = ["todas", ...capacidades].map(c =>
+      `<button class="chip" data-gb="${c}" aria-pressed="${c === gb}">${c === "todas" ? "Todas" : c + " GB"}</button>`).join("");
+    $("#gbChips").addEventListener("click", e => {
+      const b = e.target.closest("[data-gb]"); if (!b) return;
+      gb = b.dataset.gb; $$("#gbChips .chip").forEach(c => c.setAttribute("aria-pressed", c === b)); render();
+    });
+    $("#q").addEventListener("input", render);
+    $("#sort").addEventListener("change", render);
+
+    function phoneArt(color) {
+      const [a, b] = COLORES[color.toLowerCase()] || ["#d9dde6", "#aab1c0"];
+      return `<div class="phone" style="background:linear-gradient(160deg,${a},${b})"></div>`;
+    }
+
+    function card(p) {
+      const lvl = Math.min(100, batMax(p.bateria));
+      const precioTxt = p.usd ? ` a ${fmtUSD(p.usd)}` : "";
+      const msg = `¡Hola ${CONFIG.marca}! Me interesa el ${p.modelo} de ${p.gb} GB en ${p.color} (batería ${p.bateria})${precioTxt}. ¿Sigue disponible?`;
+      const art = phoneArt(p.color).replace(/"/g, "&quot;");
+      return `<article class="item">
+        <div class="pic">
+          <img src="${esc(fotoDe(p))}" alt="${esc(p.modelo + " " + p.color)}" loading="lazy" onerror="this.outerHTML='${art}'">
+          ${p.estado ? `<span class="tag">${esc(p.estado)}</span>` : p.nuevo ? `<span class="tag">Recién ingresado</span>` : ""}
+          ${p.stock > 1 ? `<span class="tag stock">${p.stock} disponibles</span>` : ""}
+        </div>
+        <div class="body">
+          <h3>${esc(p.modelo)}</h3>
+          <div class="specs">${p.gb} GB · ${esc(p.color)}</div>
+          <div class="bat"><i style="--lvl:calc(${lvl}% - 3px)"></i>Batería ${esc(p.bateria)}</div>
+          <div class="price">${p.usd ? `<b>${fmtUSD(p.usd)}</b><span>${fmtARS(p.usd * CONFIG.cotizacion)}</span>` : `<b style="font-size:1rem">Consultar precio</b>`}</div>
+          <a class="btn btn-primary" href="${waLink(msg)}" target="_blank" rel="noopener">Consultar</a>
+        </div>
+      </article>`;
+    }
+
+    function render() {
+      const q = $("#q").value.trim().toLowerCase();
+      let list = PRODUCTOS.filter(p =>
+        (gb === "todas" || String(p.gb) === gb) &&
+        (!q || `${p.modelo} ${p.color} ${p.gb}gb ${p.gb} gb`.toLowerCase().includes(q)));
+      const s = $("#sort").value;
+      if (s === "asc") list.sort((a, b) => (a.usd ?? 1e9) - (b.usd ?? 1e9));
+      if (s === "desc") list.sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1));
+      if (s === "bat") list.sort((a, b) => batMax(b.bateria) - batMax(a.bateria));
+      if (s === "rec") list.sort((a, b) => (b.destacado || b.nuevo ? 1 : 0) - (a.destacado || a.nuevo ? 1 : 0));
+      const total = list.reduce((n, p) => n + (p.stock || 1), 0);
+      $("#count").textContent = `${total} ${total === 1 ? "equipo disponible" : "equipos disponibles"}`;
+      $("#grid").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">No encontramos equipos con esa búsqueda. <a href="${waLink("¡Hola! Estoy buscando un iPhone que no vi en la web.")}" target="_blank" rel="noopener">Preguntanos por WhatsApp</a>.</div>`;
+    }
+    render();
+  </script>
+</body>
+</html>
