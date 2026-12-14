@@ -114,7 +114,7 @@
     .item .pic .phone { width: 34%; }
     .tag { position: absolute; top: 12px; left: 12px; font: 600 .66rem var(--mono); letter-spacing: .06em; text-transform: uppercase; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; }
     .tag.stock { left: auto; right: 12px; color: var(--primary); border-color: rgba(47,92,246,.25); background: rgba(255,255,255,.95); }
-    .item .body { padding: 16px 18px 18px; display: grid; gap: 4px; flex: 1; }
+    .item .body { padding: 16px 18px 18px; display: grid; gap: 4px; flex: 1; align-content: start; }
     .specs { font-size: .85rem; color: var(--muted); }
     .bat { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 650; color: var(--text); margin-top: 4px; }
     .bat i { width: 22px; height: 11px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; display: inline-block; }
@@ -124,6 +124,9 @@
     .price span { font-size: .85rem; color: var(--muted); }
     .cuota { font-size: .78rem; color: var(--muted); }
     .item .btn { margin-top: 14px; height: 42px; font-size: .88rem; width: 100%; }
+    .buy { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 14px; }
+    .buy .btn { padding: 0 10px; margin-top: 0; }
+    .pay-note { margin-top: 8px; font-size: .72rem; color: var(--muted); text-align: center; }
     .empty { text-align: center; padding: 48px; color: var(--muted); grid-column: 1 / -1; }
 
     /* Pagos */
@@ -306,6 +309,9 @@
    - nuevo:     true para marcarlo como "Recién ingresado"
    - destacado: true para que aparezca primero
    - usd: null  muestra "Consultar precio"
+   - pago:      opcional, link de pago de Mercado Pago, ej: pago: "https://mpago.la/1AbCdEf"
+                Si lo ponés, aparece el botón "Comprar". Cuando se venda, borrá
+                la línea del equipo y desactivá el link en Mercado Pago.
    ========================================================= */
 
 const CONFIG = {
@@ -369,6 +375,15 @@ const PRODUCTOS = [
     // Nombre de archivo automático: "iPhone 14 Pro" + "Oro" -> fotos/iphone-14-pro-oro.webp
     const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const fotoDe = p => p.foto || `fotos/${slug(p.modelo + " " + p.color)}.webp`;
+    // Solo acepta links de Mercado Pago, para evitar errores de tipeo
+    const linkPago = p => {
+      if (!p.pago) return "";
+      try {
+        const u = new URL(p.pago);
+        const ok = u.protocol === "https:" && /(^|\.)(mpago\.la|mpago\.li|mercadopago\.com(\.[a-z]{2})?)$/.test(u.hostname);
+        return ok ? u.href : "";
+      } catch { return ""; }
+    };
     const $ = (s, el = document) => el.querySelector(s);
     const $$ = (s, el = document) => [...el.querySelectorAll(s)];
     const fmtUSD = n => "US$ " + n.toLocaleString("es-AR");
@@ -423,7 +438,13 @@ const PRODUCTOS = [
           <div class="specs">${p.gb} GB · ${esc(p.color)}</div>
           <div class="bat"><i style="--lvl:calc(${lvl}% - 3px)"></i>Batería ${esc(p.bateria)}</div>
           <div class="price">${p.usd ? `<b>${fmtUSD(p.usd)}</b><span>${fmtARS(p.usd * CONFIG.cotizacion)}</span>` : `<b style="font-size:1rem">Consultar precio</b>`}</div>
-          <a class="btn btn-primary" href="${waLink(msg)}" target="_blank" rel="noopener">Consultar</a>
+          ${linkPago(p)
+            ? `<div class="buy">
+                 <a class="btn btn-primary" href="${esc(linkPago(p))}" target="_blank" rel="noopener">Comprar</a>
+                 <a class="btn btn-ghost" href="${waLink(msg)}" target="_blank" rel="noopener">Consultar</a>
+               </div>
+               <div class="pay-note">Pago seguro con Mercado Pago</div>`
+            : `<a class="btn btn-primary" href="${waLink(msg)}" target="_blank" rel="noopener">Consultar</a>`}
         </div>
       </article>`;
     }
